@@ -2,7 +2,7 @@ package jp.safeguard.controller;
 
 import jp.safeguard.util.SupportedLang;
 import jakarta.validation.Valid;
-import jp.safeguard.model.dto.ShelterResult;
+import jp.safeguard.model.dto.NearbyShelters;
 import jp.safeguard.model.entity.Shelter;
 import jp.safeguard.model.form.ShelterSearchForm;
 import jp.safeguard.service.ShelterService;
@@ -57,9 +57,12 @@ public class ShelterController {
                     .toList();
             return ResponseEntity.badRequest().body(Map.of("errors", errors));
         }
-        List<ShelterResult> shelters = shelterService.findNearby(
+        NearbyShelters nearby = shelterService.findNearby(
                 form.getLat(), form.getLon(), form.radiusOrDefault(), form.typeOrNull(), lang);
-        return ResponseEntity.ok(Map.of("count", shelters.size(), "shelters", shelters));
+        return ResponseEntity.ok(Map.of(
+                "count", nearby.shelters().size(),
+                "source", nearby.source(),
+                "shelters", nearby.shelters()));
     }
 
     @GetMapping("/api/shelters/{id}")

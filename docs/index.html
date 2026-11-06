@@ -122,7 +122,7 @@
     <h2>できること</h2>
     <div class="grid">
       <div class="card"><span class="num">01</span><h3>災害情報</h3><p>気象庁の最新の地震情報を、震度と地域を選んだ言語に直して表示。警報の種類ごとに取るべき行動を示します。</p><code>/alert-info</code></div>
-      <div class="card"><span class="num">02</span><h3>避難所マップ</h3><p>現在地から近い避難所を地図で探し、徒歩ルート・所要時間・到着判定まで案内します。</p><code>/shelters</code></div>
+      <div class="card"><span class="num">02</span><h3>避難所マップ</h3><p>日本全国の指定緊急避難場所（国土地理院データ）から近い場所を探し、徒歩ルート・所要時間・到着判定まで案内します。地図をタップすれば、どこでも検索できます。</p><code>/shelters</code></div>
       <div class="card"><span class="num">03</span><h3>安否メッセージ</h3><p>家族や学校に送る安否メッセージを多言語で作成。内容はサーバーに送りません。</p><code>/safety-status</code></div>
       <div class="card"><span class="num">04</span><h3>防災の備え</h3><p>人数と日数から備蓄量を計算するカリキュレーターと、チェックリスト、災害別の行動。</p><code>/prepare</code></div>
       <div class="card"><span class="num">05</span><h3>天気バー</h3><p>現在地の天気を常に画面上部に表示。大雨への備えに。</p><code>/api/weather</code></div>
@@ -147,7 +147,7 @@
       <span class="eyebrow">Note</span>
       <h2 style="margin-bottom:16px">ご利用にあたって</h2>
       <ul>
-        <li>学習用のプロジェクトです。避難所データはサンプルで、位置や対応災害は確認されていません。</li>
+        <li>学習用のプロジェクトです。避難所は国土地理院「指定緊急避難場所データ」を表示しています。指定は変わることがあります。</li>
         <li>正式な警報・注意報は気象庁、避難所はお住まいの自治体の情報を必ず確認してください。</li>
         <li>徒歩ルートは FOSSGIS の公開 OSRM サーバー、天気は Open-Meteo を利用しています。</li>
       </ul>

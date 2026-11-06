@@ -33,7 +33,14 @@
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        + ' | 避難所: <a href="https://www.gsi.go.jp/bousaichiri/hinanbasho.html">国土地理院</a>'
     }).addTo(state.map);
+    // GPS が使えない人・別の場所を調べたい人のために、タップした地点の周辺を探す（全国どこでも）
+    state.map.on('click', (e) => {
+      if (state.nav) return;
+      state.pos = { lat: e.latlng.lat, lon: e.latlng.lng, isDefault: true, isPicked: true };
+      search({ refreshPosition: false });
+    });
   }
 
   function setYou(pos) {
@@ -165,15 +172,19 @@
       }
       setYou(state.pos);
       const p = formParams();
-      if (state.pos.isDefault) setStatus(t('sh.gpsDenied'), 'warn'); else setStatus('');
+      if (state.pos.isPicked) setStatus(t('sh.picked'));
+      else if (state.pos.isDefault) setStatus(t('sh.gpsDenied'), 'warn');
+      else setStatus('');
 
       const url = SG.withLang('/api/shelters', { lat: state.pos.lat.toFixed(6), lon: state.pos.lon.toFixed(6), radius: p.radius, type: p.type });
-      const data = await SG.fetchJSON(url, { timeout: 8000 });
+      // 初めての地域は国土地理院からの取得に数秒かかることがある
+      const data = await SG.fetchJSON(url, { timeout: 20000 });
       state.results = data.shelters || [];
       SG.store.set(CACHE_KEY, { at: Date.now(), params: p, shelters: state.results });
       renderList(false);
       drawMarkers();
-      if (state.results.length && !state.pos.isDefault) setStatus('');
+      if (data.source === 'sample') setStatus(t('sh.fallbackSample'), 'warn');
+      else if (state.results.length && !state.pos.isDefault) setStatus('');
     } catch (e) {
       if (e.status === 400 && e.body && e.body.errors) {
         setStatus(e.body.errors.join(' '), 'error');
