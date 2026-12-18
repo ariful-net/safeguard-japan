@@ -1,0 +1,308 @@
+/* =========================================================
+   SafeGuard Japan — ride.css
+   ホームのスクロール・ライド（地震 → 津波 → 大雨 → 台風 → 夜の大阪）
+   .ride は縦に長いセクション、.ride-stage は画面に貼り付く舞台。
+   ========================================================= */
+
+.ride { position: relative; height: 640vh; background: #10131c; }
+.ride-stage {
+  position: sticky;
+  top: var(--wx-h);
+  height: calc(100vh - var(--wx-h));
+  height: calc(100svh - var(--wx-h));
+  overflow: hidden;
+  isolation: isolate;
+  background: #10131c;
+}
+
+/* ---------- 写真のレイヤー ---------- */
+.ride-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  transform-origin: 50% 50%;
+}
+.ride-layer[data-k="0"] { opacity: 1; }
+.ride-layer img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--iw, 100%);
+  height: var(--ih, 100%);
+  max-width: none;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  display: block;
+}
+.ride-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10,12,20,.62) 0%, rgba(10,12,20,.08) 26%, rgba(10,12,20,0) 60%, rgba(10,12,20,.78) 100%),
+    linear-gradient(90deg, rgba(10,12,20,.55) 0%, rgba(10,12,20,0) 55%);
+}
+
+/* ヘッダーは舞台の上に重ねる */
+.ride .site-header.is-overlay { top: 0; z-index: 30; }
+
+/* 読み込み時の登場（.ld は ready になるまで透明） */
+.ride .ld { opacity: 0; }
+.ride.ready .ld { opacity: 1; }
+
+/* ---------- 最初の見出し ---------- */
+.ride-hero {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--header-h) + 8px);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  z-index: 5;
+  pointer-events: none;
+}
+.ride-hero .container { padding-bottom: 120px; }
+.ride-hero a { pointer-events: auto; }
+.ride-hero .hero-title { font-size: clamp(38px, 6.2vw, 92px); margin: 20px 0 22px; max-width: 13ch; text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+html[lang="ja"] .ride-hero .hero-title, html[lang="bn"] .ride-hero .hero-title, html[lang="vi"] .ride-hero .hero-title { font-size: clamp(34px, 5.4vw, 78px); max-width: 15ch; }
+.ride-hero .hero-title .accent { color: #ff6a7d; }
+.ride-hero .lead { color: rgba(243,239,231,.92); max-width: 44ch; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+.ride-hero .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* ---------- 地震情報カード ---------- */
+.ride .alert-card {
+  position: absolute;
+  z-index: 6;
+  right: var(--gutter);
+  bottom: 112px;
+  width: min(340px, 92vw);
+  animation: none;
+}
+
+/* ---------- 右のレール ---------- */
+.ride-rail {
+  position: absolute;
+  z-index: 6;
+  right: calc(var(--gutter) + 8px);
+  top: 22vh;
+  height: 46vh;
+  width: 0;
+}
+.ride-rail-top { position: absolute; left: 0; top: 0; transform: translateX(-50%); font-size: 14px; font-weight: 600; letter-spacing: .04em; }
+.ride-rail-line { position: absolute; left: 0; top: 28px; bottom: 0; width: 1.5px; margin-left: -.75px; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.2)); }
+.ride-rail-word {
+  position: absolute; left: 0; top: 34%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  font-size: 11px; letter-spacing: .24em; padding: 0 8px;
+  background: rgba(16,19,28,.55); border-radius: 999px; white-space: nowrap;
+}
+.ride-rail-dot {
+  position: absolute; left: 0; top: var(--rail, 52%);
+  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(232,51,74,.45), 0 0 16px rgba(255,255,255,.85);
+  transition: top .1s linear;
+}
+.ride-rail-lab {
+  position: absolute; right: 20px; top: var(--rail, 52%);
+  height: 24px; width: 220px; margin-top: -12px;
+  overflow: hidden; text-align: right;
+}
+
+/* 切り替わるラベル（前 = 上へ、後 = 下から） */
+.rl, .cw, .ra, .rc, .lv {
+  position: absolute;
+  right: 0;
+  left: 0;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s;
+  white-space: nowrap;
+}
+.rl { font-size: 13px; font-weight: 700; letter-spacing: .08em; line-height: 24px; }
+[data-state="cur"] { opacity: 1; transform: none; }
+[data-state="prev"] { opacity: 0; transform: translateY(-100%); }
+
+/* ---------- 左下のカウンター ---------- */
+.ride-counter {
+  position: absolute; z-index: 6;
+  left: var(--gutter); bottom: 22px;
+  display: flex; flex-direction: column; gap: 6px; line-height: 1;
+}
+.ride-counter-sm { font-size: 11px; letter-spacing: .2em; color: rgba(243,239,231,.85); text-transform: uppercase; }
+html[lang="ja"] .ride-counter-sm, html[lang="bn"] .ride-counter-sm { letter-spacing: .08em; }
+.ride-counter-big {
+  display: flex; align-items: flex-end; gap: 12px;
+  height: 0; opacity: 0; overflow: hidden;
+  transition: height .55s cubic-bezier(.2,.8,.2,1), opacity .45s;
+}
+.ride-counter.big-on .ride-counter-big { height: 44px; opacity: 1; }
+.ride-counter-word { position: relative; height: 40px; width: 6.2em; overflow: hidden; font-family: var(--font-display); font-size: 32px; font-weight: 300; }
+.cw { left: 0; right: auto; bottom: 0; line-height: 40px; }
+.ride-counter-num { position: relative; width: 58px; height: 42px; overflow: hidden; font-size: 38px; font-weight: 400; }
+.ride-counter-num span {
+  position: absolute; left: 0; bottom: 0; line-height: 42px;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s;
+}
+
+/* ---------- 右下: まずやること（ガラス） ---------- */
+.ride-act {
+  position: absolute; z-index: 6;
+  right: calc(var(--gutter) + 64px); bottom: 26px;
+  width: min(380px, 46vw); height: 56px;
+  border-radius: 18px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .5s;
+  background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.05));
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 12px 32px rgba(0,0,0,.3);
+}
+.ride-act.show { opacity: 1; }
+.ra { padding: 0 18px; line-height: 56px; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 下中央のダッシュ ---------- */
+.ride-dashes {
+  position: absolute; z-index: 6; left: 50%; bottom: 40px;
+  transform: translateX(-50%);
+  display: flex; gap: 8px; opacity: 0; transition: opacity .5s;
+}
+.ride-dashes.show { opacity: 1; }
+.ride-dashes i { display: block; width: 26px; height: 2px; background: rgba(255,255,255,.35); transition: width .4s, background .4s; }
+.ride-dashes i.on { width: 40px; background: #fff; }
+
+/* ---------- 警戒レベルのタイムライン ---------- */
+.ride-tl {
+  position: absolute; z-index: 6;
+  left: max(var(--gutter), 24%); right: max(var(--gutter), 30%); bottom: 96px;
+  height: 34px; opacity: 0; transition: opacity .5s;
+}
+.ride-tl.show { opacity: 1; }
+.ride-tl-ln { position: absolute; left: 0; right: 0; top: 10px; height: 1px; background: rgba(255,255,255,.55); }
+.ride-tl-tk { position: absolute; top: 5px; width: 1px; height: 10px; background: rgba(255,255,255,.75); }
+.ride-tl-tk b { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font: 600 11px/1 var(--font-mono); color: rgba(255,255,255,.85); }
+.ride-tl-scrub {
+  position: absolute; top: 10px; left: var(--f, 0%);
+  width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: #ff6a7d; box-shadow: 0 0 12px rgba(255,106,125,.9), 0 0 0 3px rgba(255,255,255,.35);
+}
+.ride-tl-now { position: absolute; bottom: 26px; left: var(--f, 0%); width: 280px; margin-left: -140px; height: 20px; overflow: hidden; text-align: center; }
+.lv { font-size: 12px; font-weight: 700; letter-spacing: .06em; line-height: 20px; }
+
+/* ---------- 写真の上のタグ ---------- */
+.ride-tag {
+  position: absolute; z-index: 5;
+  left: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center;
+  transform: translate(-50%, -100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s;
+}
+.ride-tag span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; white-space: nowrap;
+  background: rgba(18,22,34,.45);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px rgba(0,0,0,.3);
+  transform: translateY(8px) scale(.92);
+  transition: transform .5s cubic-bezier(.2,.9,.25,1.25);
+}
+.ride-tag i { display: block; width: 1px; height: 0; background: rgba(255,255,255,.85); transition: height .45s .1s cubic-bezier(.2,.8,.2,1); }
+.ride-tag b { display: block; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.9); transform: scale(0); transition: transform .35s .3s; }
+.ride-tag.show { opacity: 1; }
+.ride-tag.show span { transform: none; }
+.ride-tag.show i { height: 42px; }
+.ride-tag.show b { transform: scale(1); }
+
+/* ---------- 最後の見出し ---------- */
+.ride-fin {
+  position: absolute; z-index: 7;
+  left: 0; right: 0; top: calc(var(--header-h) + 8px); bottom: 0;
+  display: flex; align-items: center;
+  pointer-events: none;
+}
+.ride-fin .container { padding-bottom: 80px; }
+.ride-fin h2 { font-size: clamp(40px, 6.6vw, 96px); margin: 18px 0 20px; text-shadow: 0 4px 30px rgba(0,0,0,.5); }
+html[lang="ja"] .ride-fin h2, html[lang="bn"] .ride-fin h2, html[lang="vi"] .ride-fin h2 { font-size: clamp(36px, 5.6vw, 80px); }
+.ride-fin h2 .accent { color: #ff6a7d; }
+.ride-fin .lead { color: rgba(243,239,231,.92); max-width: 44ch; }
+.ride-fin .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.ride-fin .fx {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(26px);
+  transition: opacity .7s cubic-bezier(.2,.8,.2,1), filter .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.ride-fin .fx:nth-child(2) { transition-delay: .08s; }
+.ride-fin .fx:nth-child(3) { transition-delay: .16s; }
+.ride-fin .fx:nth-child(4) { transition-delay: .24s; }
+.ride-fin.fin-on { pointer-events: none; }
+.ride-fin.fin-on .fx { opacity: 1; filter: none; transform: none; }
+.ride-fin.fin-on a { pointer-events: auto; }
+
+/* 夜の大阪に伸びる光（避難ルートのイメージ） */
+.ride-trace {
+  position: absolute; z-index: 4;
+  width: 3px; margin-left: -1.5px;
+  border-radius: 9px;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(255,226,180,.25), #fff6e6 70%, #fff);
+  box-shadow: 0 0 10px rgba(255,214,150,.9), 0 0 26px rgba(255,196,120,.55);
+}
+
+/* ---------- 写真の出典 ---------- */
+.ride-credit {
+  position: absolute; z-index: 6;
+  left: var(--gutter); bottom: 96px;
+  height: 16px; width: min(520px, 70vw);
+  margin: 0; overflow: hidden;
+  font-size: 10.5px; letter-spacing: .02em;
+  color: rgba(243,239,231,.6);
+}
+.rc { line-height: 16px; }
+.rc a { color: inherit; pointer-events: auto; }
+
+/* =========================================================
+   スマホ・縦長の画面
+   ========================================================= */
+@media (max-width: 820px), (orientation: portrait) and (max-width: 1024px) {
+  .ride { height: 560vh; }
+  .ride-hero { align-items: flex-start; top: calc(var(--header-h) + 34px); }
+  .ride-hero .container { padding-bottom: 0; }
+  .ride .alert-card { left: var(--gutter); right: var(--gutter); width: auto; bottom: 14px; padding: 12px 16px 8px; }
+  .ride .alert-card .alert-msg, .ride .alert-card .alert-card-auto { display: none; }
+  .ride .alert-card .alert-shindo { font-size: 34px; }
+  .ride .alert-card .alert-time { display: none; }
+  .ride-credit { z-index: 5; }
+  .ride-rail { right: 22px; top: auto; bottom: 330px; height: 200px; }
+  .ride-rail-lab { width: 150px; right: 16px; }
+  .ride-counter { left: var(--gutter); bottom: 22px; }
+  .ride-counter-word { font-size: 24px; width: 6.2em; height: 32px; }
+  .cw { line-height: 32px; }
+  .ride-counter.big-on .ride-counter-big { height: 34px; }
+  .ride-counter-num { font-size: 28px; width: 44px; height: 32px; }
+  .ride-counter-num span { line-height: 32px; }
+  .ride-act { left: var(--gutter); right: var(--gutter); width: auto; bottom: 86px; height: 50px; }
+  .ra { line-height: 50px; font-size: 13px; white-space: normal; display: flex; align-items: center; height: 50px; line-height: 1.35; }
+  .ride-dashes { bottom: 150px; }
+  .ride-dashes i { width: 18px; } .ride-dashes i.on { width: 28px; }
+  .ride-tl { left: var(--gutter); right: var(--gutter); bottom: 176px; }
+  .ride-tag span { font-size: 11px; padding: 5px 9px; }
+  .ride-tag.show i { height: 28px; }
+  .ride-fin { align-items: flex-start; top: calc(var(--header-h) + 40px); }
+  .ride-credit { bottom: 142px; width: auto; right: var(--gutter); }
+}
+
+/* 動きを減らす設定: 時間差・トランジションを止める（スクロール連動は残す） */
+@media (prefers-reduced-motion: reduce) {
+  .ride *, .ride *::before, .ride *::after { transition: none !important; }
+}

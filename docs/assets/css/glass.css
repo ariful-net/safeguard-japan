@@ -1,0 +1,249 @@
+/* =========================================================
+   SafeGuard Japan — glass.css
+   リキッドグラス（Liquid Glass）デザイン
+   3種類のガラスを使い分ける:
+     Frosted … すりガラス。ボタン・ヘッダー・カードの基本
+     Clear   … 透明ガラス。タブ・チップ・切替（背景が少し歪んで見える）
+     Blur    … 強いぼかし。読ませるパネル（フォーム・地図パネル）
+   base.css の後に読み込み、見た目だけを上書きする（HTML の構造・JS は変えない）。
+   ========================================================= */
+
+:root {
+  /* Frosted */
+  --glass-fill: linear-gradient(135deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.06) 55%, rgba(255,255,255,.10) 100%);
+  --glass-filter: blur(22px) saturate(170%);
+  --glass-edge: rgba(255,255,255,.26);
+  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.28);
+  /* Clear */
+  --clear-fill: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02));
+  --clear-filter: blur(3px) saturate(200%) brightness(1.1);
+  --clear-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 18px rgba(255,255,255,.08), 0 8px 22px rgba(0,0,0,.22);
+  /* Blur */
+  --blur-fill: rgba(22,22,28,.48);
+  --blur-filter: blur(40px) saturate(140%);
+  /* 色付きガラス（主ボタン） */
+  --glass-red: linear-gradient(135deg, rgba(232,51,74,.92) 0%, rgba(176,14,40,.78) 100%);
+  --glass-red-glow: 0 10px 30px rgba(200,16,46,.38);
+  /* 縁のハイライト */
+  --rim: linear-gradient(135deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,.08) 38%, rgba(255,255,255,0) 60%, rgba(255,255,255,.35) 100%);
+}
+
+/* ---------- 共通: 縁の光とツヤ ---------- */
+.btn, .chip, .type-tab, .seg span, .lang-select, .menu-toggle, .wx-now, .wx-hour,
+.header-inner, .alert-card, .card, .status-opt, .em-item, .prep-card, .sh-form, .sh-nav,
+.sh-item-actions .btn, .story-chapters button, .glass {
+  position: relative;
+  isolation: isolate;
+}
+.btn::before, .type-tab::before, .header-inner::before, .alert-card::before, .card::before,
+.sh-form::before, .sh-nav::before, .status-opt::before, .glass::before, .menu-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+/* ホバーで光が横切る */
+.btn::after, .type-tab::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -40%;
+  width: 34%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.btn:hover::after, .type-tab:hover::after { animation: glass-sheen .9s var(--ease); }
+@keyframes glass-sheen { 0% { left: -40%; opacity: 1; } 100% { left: 120%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .btn:hover::after, .type-tab:hover::after { animation: none; } }
+
+/* ---------- ボタン ---------- */
+.btn {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.25);
+  overflow: hidden;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
+}
+.btn:hover { border-color: rgba(255,255,255,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 16px 38px rgba(0,0,0,.32); transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn-primary {
+  background: var(--glass-red);
+  border-color: rgba(255,255,255,.34);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -10px 20px rgba(90,0,15,.25), var(--glass-red-glow);
+}
+.btn-primary:hover { background: linear-gradient(135deg, rgba(240,70,92,.95), rgba(190,20,48,.85)); border-color: rgba(255,255,255,.5); }
+/* 透明ガラスのボタン（Clear） */
+.btn-clear {
+  background: var(--clear-fill);
+  -webkit-backdrop-filter: var(--clear-filter);
+  backdrop-filter: var(--clear-filter);
+  backdrop-filter: url(#lg-refract) var(--clear-filter); /* Chrome 系は背景を少し歪ませる。非対応ブラウザは上の行を使う */
+  box-shadow: var(--clear-shadow);
+  border-color: rgba(255,255,255,.45);
+}
+.btn-ghost { background: none; box-shadow: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn-ghost::before, .btn-ghost::after { display: none; }
+
+/* ---------- チップ・タブ・切替（Clear） ---------- */
+.chip, .type-tab, .seg span {
+  background: var(--clear-fill);
+  -webkit-backdrop-filter: var(--clear-filter);
+  backdrop-filter: var(--clear-filter);
+  border: 1px solid rgba(255,255,255,.32);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+  color: var(--paper);
+}
+.chip-red { background: linear-gradient(135deg, rgba(232,51,74,.35), rgba(232,51,74,.12)); border-color: rgba(255,140,155,.55); color: #ffe1e5; }
+.chip-amber { background: linear-gradient(135deg, rgba(224,165,38,.32), rgba(224,165,38,.1)); border-color: rgba(245,210,140,.55); color: #fff1d2; }
+.chip-green { background: linear-gradient(135deg, rgba(63,182,139,.32), rgba(63,182,139,.1)); color: #dff7ee; }
+.type-tab { overflow: hidden; }
+.type-tab:hover { border-color: rgba(255,255,255,.6); }
+.type-tab.is-active, .seg input:checked + span {
+  background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.72));
+  color: #11131a;
+  border-color: rgba(255,255,255,.9);
+  box-shadow: inset 0 1px 0 #fff, 0 8px 22px rgba(0,0,0,.25);
+  text-shadow: none;
+}
+
+/* ---------- ヘッダー: 浮かぶガラスのバー ---------- */
+.site-header, .site-header.is-overlay {
+  background: transparent;
+  border-bottom: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  height: calc(var(--header-h) + 8px);
+  padding: 8px var(--gutter) 0;
+}
+.site-header .header-inner {
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(20,22,30,.55), rgba(20,22,30,.30));
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 14px 40px rgba(0,0,0,.35);
+  max-width: none;
+}
+.lang-select {
+  background-color: rgba(255,255,255,.08);
+  -webkit-backdrop-filter: var(--clear-filter);
+  backdrop-filter: var(--clear-filter);
+  border-color: rgba(255,255,255,.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+}
+.menu-toggle { background: var(--glass-fill); border-color: rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+@media (max-width: 900px) {
+  .main-nav {
+    inset: calc(var(--wx-h) + var(--header-h) + 14px) var(--gutter) auto var(--gutter);
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgb(16,18,26);   /* 親のガラスの中ではぼかしが効かないので不透明にして文字を読みやすく */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 24px 60px rgba(0,0,0,.45);
+  }
+  .main-nav a { border-bottom-color: rgba(255,255,255,.08); }
+}
+
+/* ---------- 天気バー ---------- */
+/* 天気バーはスクロールしても常に画面の一番上に残す */
+.wx-bar { position: sticky; top: 0; z-index: 40; }
+.site-header { top: var(--wx-h); }
+.ride .site-header.is-overlay { top: 0; }
+/* ホーム: ヘッダーをスクロール演出の上に重ね、最後まで天気バーの下に固定する */
+body.page-home > .site-header.is-overlay {
+  position: sticky;
+  top: var(--wx-h);
+  z-index: 35;
+  margin-bottom: calc(-1 * (var(--header-h) + 8px));
+}
+.wx-bar { background: rgba(5,5,8,.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom-color: rgba(255,255,255,.08); }
+.wx-hour:first-child { background: var(--clear-fill); box-shadow: inset 0 1px 0 rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.18); }
+
+/* ---------- カード・パネル（Frosted / Blur） ---------- */
+.card, .alert-card, .sh-form, .sh-nav, .status-opt, .story-chapters button {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+.alert-card { background: linear-gradient(150deg, rgba(255,255,255,.18), rgba(255,255,255,.06) 55%, rgba(232,51,74,.10)); }
+.alert-card[data-level="danger"] { background: linear-gradient(150deg, rgba(255,255,255,.16), rgba(232,51,74,.22)); }
+.sh-nav { background: linear-gradient(160deg, rgba(232,51,74,.20), rgba(255,255,255,.06) 55%); }
+.status-opt { border-radius: 16px; }
+.status-opt:has(input:checked) { background: linear-gradient(135deg, rgba(255,255,255,.26), rgba(255,255,255,.10)); border-color: rgba(255,255,255,.6); }
+.story-chapters { border-top: 0; display: grid; gap: 8px; }
+.story-chapters button { border-radius: 14px; padding: 12px 14px; }
+.story-chapters button.is-current { background: linear-gradient(135deg, rgba(232,51,74,.35), rgba(255,255,255,.06)); }
+.em-item { background: rgba(255,255,255,.03); }
+.em-item:hover { background: var(--glass-fill); }
+.field input[type="text"], .field textarea, .stepper-ctl {
+  background: rgba(255,255,255,.06);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-color: rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+.toggle-ui { background: rgba(255,255,255,.14); box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+.toggle input:checked + .toggle-ui { background: var(--glass-red); }
+.toggle-ui::after { box-shadow: 0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 #fff; }
+
+/* =========================================================
+   サブページの背景写真（災害の種類で切り替え）
+   <div class="page-bg" data-scene="earthquake|tsunami|flood|typhoon|night">
+   ========================================================= */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: #0b0b0d center / cover no-repeat;
+  transform: scale(1.04);
+}
+.page-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11,11,13,.55) 0%, rgba(11,11,13,.78) 45%, rgba(11,11,13,.92) 100%),
+    radial-gradient(120% 80% at 80% 0%, rgba(200,16,46,.18), transparent 60%);
+}
+.page-bg[data-scene="earthquake"] { background-image: url("../img/scenes/earthquake.jpg"); }
+.page-bg[data-scene="tsunami"]    { background-image: url("../img/scenes/tsunami.jpg"); }
+.page-bg[data-scene="flood"]      { background-image: url("../img/scenes/flood.jpg"); }
+.page-bg[data-scene="typhoon"]    { background-image: url("../img/scenes/typhoon.jpg"); }
+.page-bg[data-scene="night"]      { background-image: url("../img/scenes/night.jpg"); }
+body:has(.page-bg) .section { border-top-color: rgba(255,255,255,.08); }
+body:has(.page-bg) .page-hero::after { opacity: .25; }
+.page-credit {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .04em;
+  color: rgba(243,239,231,.55);
+  margin: 0;
+  padding: 8px var(--gutter) 0;
+}
+.page-credit a { color: inherit; }
+
+/* フッター: 写真の出典を足して4列 */
+.footer-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.footer-credits { font-size: 12.5px !important; }
+.footer-credits a { text-decoration: none; }
+.footer-credits a:hover { text-decoration: underline; }
+@media (max-width: 900px) { .footer-cols { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .footer-cols { grid-template-columns: 1fr; } }

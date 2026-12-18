@@ -2,164 +2,430 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SafeGuard Japan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeGuard Japan｜留学生のための防災ナビ</title>
 <meta name="description" content="日本で暮らす留学生のための多言語（日本語 / English / বাংলা / Tiếng Việt）防災 Web アプリ。">
+<meta name="theme-color" content="#0b0b0d">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;700&family=Noto+Sans+Bengali:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+Bengali:wght@400;500;600&amp;family=Shippori+Mincho:wght@500;600&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<!-- アプリ本体と同じデザイン（ガラス UI・スクロール演出）を使う -->
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/glass.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/ride.css">
 <style>
-  :root {
-    color-scheme: dark;
-    --ink: #0b0b0d; --ink-2: #121216; --ink-3: #1a1a20;
-    --line: rgba(243,239,231,.10); --line-strong: rgba(243,239,231,.22);
-    --paper: #f3efe7; --paper-dim: #cfcac0; --muted: #8f8a82;
-    --crimson: #c8102e; --crimson-hi: #e8334a; --lantern: #e2b66d;
-    --font-display: "Inter Tight", "Zen Kaku Gothic New", "Noto Sans Bengali", system-ui, sans-serif;
-    --font-body: "Inter", "Zen Kaku Gothic New", "Noto Sans Bengali", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-    --gutter: clamp(16px, 4vw, 56px);
+  /* このページには天気バーが無いので、その高さを 0 にする */
+  :root { --wx-h: 0px; }
+
+  /* ヘッダー右側の「アプリを開く」 */
+  .header-tools .btn-sm { padding: 9px 16px; font-size: 13px; }
+
+  /* 右下のカード: アプリ本体では最新の地震情報、ここでは公開中のアプリへの案内 */
+  .demo-card .alert-shindo { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.25; }
+  .demo-card .demo-langs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; }
+  .demo-card .demo-langs span { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); }
+  .demo-card .alert-msg { display: block; }
+
+  /* できること */
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .feat { display: flex; flex-direction: column; gap: 8px; }
+  .feat .num { font-family: var(--font-mono); font-size: 12px; color: var(--crimson-hi); }
+  .feat h3 { font-family: var(--font-display); font-size: 20px; font-weight: 500; margin: 0; }
+  .feat p { margin: 0; color: var(--paper-dim); font-size: 15px; line-height: 1.75; }
+  .feat code { margin-top: auto; padding-top: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+  /* 技術スタック */
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* ご利用にあたって */
+  .note-card ul { margin: 0; padding-left: 1.2em; color: var(--paper-dim); font-size: 15px; line-height: 1.8; }
+  .note-card li + li { margin-top: 6px; }
+  .note-card .cold { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .header-tools .btn-sm { display: none; }
   }
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font-body); line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  a { color: inherit; }
-  img, video { display: block; max-width: 100%; }
-  :focus-visible { outline: 2px solid var(--crimson-hi); outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
-
-  header.top { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
-  .brand { font-family: var(--font-display); font-weight: 800; letter-spacing: .02em; display: flex; gap: 10px; align-items: center; text-decoration: none; }
-  .brand::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 18px var(--crimson); }
-  .top nav a { color: var(--paper-dim); text-decoration: none; font-size: 14px; margin-left: 20px; }
-  .top nav a:hover { color: var(--paper); }
-
-  .hero { padding: clamp(48px, 10vw, 120px) 0 clamp(40px, 7vw, 80px); position: relative; }
-  .hero::after { content: ""; position: absolute; inset: -20% -10% auto auto; width: 520px; height: 520px; background: radial-gradient(circle, rgba(200,16,46,.28), transparent 65%); pointer-events: none; z-index: -1; }
-  .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; color: var(--lantern); text-transform: uppercase; }
-  h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 8vw, 88px); line-height: 1.08; margin: 16px 0 24px; letter-spacing: -.01em; }
-  h1 .accent { color: var(--crimson-hi); }
-  .lead { font-size: clamp(16px, 2.2vw, 19px); color: var(--paper-dim); max-width: 38em; margin: 0 0 32px; }
-  .langs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
-  .langs span { border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--paper-dim); }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 10px; font-weight: 500; text-decoration: none; border: 1px solid var(--line-strong); }
-  .btn.primary { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-  .btn.primary:hover { background: var(--crimson-hi); }
-  .btn:not(.primary):hover { border-color: var(--paper-dim); }
-  .note { font-size: 13px; color: var(--muted); margin-top: 14px; }
-
-  section { padding: clamp(48px, 8vw, 96px) 0; border-top: 1px solid var(--line); }
-  h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 4vw, 40px); margin: 8px 0 28px; line-height: 1.2; }
-
-  .video { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #000; aspect-ratio: 16 / 9; }
-  .video video { width: 100%; height: 100%; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .card { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-  .card .num { font-family: var(--font-mono); font-size: 12px; color: var(--crimson-hi); }
-  .card h3 { font-family: var(--font-display); font-size: 19px; margin: 8px 0 8px; }
-  .card p { margin: 0; color: var(--paper-dim); font-size: 15px; }
-  .card code { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: block; margin-top: 14px; }
-
-  .stack { display: flex; flex-wrap: wrap; gap: 8px; }
-  .stack span { background: var(--ink-3); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-family: var(--font-mono); font-size: 13px; color: var(--paper-dim); }
-
-  .caution { background: rgba(226,182,109,.07); border: 1px solid rgba(226,182,109,.3); border-radius: 14px; padding: 22px 24px; }
-  .caution ul { margin: 0; padding-left: 1.2em; color: var(--paper-dim); font-size: 15px; }
-  .caution li + li { margin-top: 6px; }
-
-  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-
-  @media (max-width: 560px) { .top nav a:not(:last-child) { display: none; } }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="#">SafeGuard Japan</a>
-    <nav>
-      <a href="#story">ストーリー</a>
-      <a href="#features">機能</a>
-      <a href="https://github.com/ariful-net/safeguard-japan">GitHub</a>
+<body class="page-home">
+
+<!-- ヘッダー: スクロールしても常に上に残る -->
+<header class="site-header is-overlay">
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="SafeGuard Japan">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill="none" stroke="#c8102e" stroke-width="1"/>
+        <circle cx="16" cy="16" r="9.5" fill="#c8102e"/>
+        <path d="M8.5 12.6h15M10 15h12M11.6 12.6v10.4M20.4 12.6v10.4" stroke="#f3efe7" stroke-width="1.5" fill="none"/>
+      </svg>
+      <span class="brand-name">SafeGuard<span class="brand-sub">留学生のための防災ナビ</span></span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="Main">
+      <a href="#s-story">ストーリー</a>
+      <a href="#s-features">できること</a>
+      <a href="#s-tech">技術</a>
+      <a href="https://github.com/ariful-net/safeguard-japan" target="_blank" rel="noopener">GitHub</a>
     </nav>
-  </header>
-
-  <div class="hero">
-    <span class="eyebrow">Disaster guide for international students</span>
-    <h1>揺れた瞬間、<br>次にやることが<br><span class="accent">わかる。</span></h1>
-    <p class="lead">地震・津波・大雨。日本で暮らす留学生が、自分の言葉ですぐに動けるようにするための多言語防災 Web アプリです。</p>
-    <div class="langs" aria-label="対応言語">
-      <span lang="ja">日本語</span><span lang="en">English</span><span lang="bn">বাংলা</span><span lang="vi">Tiếng Việt</span>
+    <div class="header-tools">
+      <a class="btn btn-primary btn-sm" href="https://safeguard-japan.onrender.com/" target="_blank" rel="noopener">アプリを開く</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false">
+        <span></span><span class="sr-only">メニュー</span>
+      </button>
     </div>
-    <div class="cta">
-      <a class="btn primary" href="https://safeguard-japan.onrender.com/">アプリを開く →</a>
-      <a class="btn" href="https://github.com/ariful-net/safeguard-japan">ソースコード</a>
-    </div>
-    <p class="note">無料サーバーのため、しばらく使われていないと最初の表示に 30 秒〜1 分ほどかかります。</p>
   </div>
-</div>
+</header>
 
-<section id="story">
-  <div class="wrap">
-    <span class="eyebrow">Story</span>
-    <h2>44 秒でわかる、避難の流れ</h2>
-    <div class="video">
-      <video controls preload="metadata" playsinline poster="assets/evacuation-story-poster.jpg">
-        <source src="assets/evacuation-story.mp4" type="video/mp4">
-        <track kind="captions" src="assets/captions-ja.vtt" srclang="ja" label="日本語" default>
-        <track kind="captions" src="assets/captions-en.vtt" srclang="en" label="English">
-        <track kind="captions" src="assets/captions-bn.vtt" srclang="bn" label="বাংলা">
-        <track kind="captions" src="assets/captions-vi.vtt" srclang="vi" label="Tiếng Việt">
-      </video>
+<!-- ================= RIDE（スクロールで災害をたどる） =================
+  アプリ本体のホームと同じ演出（assets/js/ride.js）。
+  写真はすべて著作権フリー（パブリックドメイン / CC BY）。出典は下のクレジット行とフッター。 -->
+<section class="ride" id="top" aria-label="SafeGuard Japan">
+  <div class="ride-stage" id="rideStage">
+    <div class="ride-layer" data-k="0"><img src="assets/img/scenes/earthquake.jpg" alt="1995年 阪神・淡路大震災で倒れた阪神高速道路（神戸市灘区）" decoding="async" fetchpriority="high"></div>
+    <div class="ride-layer" data-k="1"><img src="assets/img/scenes/tsunami.jpg" alt="2011年 東日本大震災の津波で浸水した石巻市（上空から）" decoding="async" loading="lazy"></div>
+    <div class="ride-layer" data-k="2"><img src="assets/img/scenes/flood.jpg" alt="2020年 7月豪雨であふれた球磨川（熊本県）" decoding="async" loading="lazy"></div>
+    <div class="ride-layer" data-k="3"><img src="assets/img/scenes/typhoon.jpg" alt="2019年 台風19号（ハギビス）の衛星画像" decoding="async" loading="lazy"></div>
+    <div class="ride-layer" data-k="4"><img src="assets/img/scenes/night.jpg" alt="宇宙から見た夜の大阪" decoding="async" loading="lazy"></div>
+    <div class="ride-shade" aria-hidden="true"></div>
+    <div class="ride-trace" id="rideTrace" aria-hidden="true"></div>
+
+    <!-- 最初の見出し -->
+    <div class="ride-hero ld" id="rideHero">
+      <div class="container" id="main">
+        <span class="eyebrow">FOR INTERNATIONAL STUDENTS</span>
+        <h1 class="display hero-title">
+          <span class="line">揺れた瞬間、</span>
+          <span class="line">次にやることが</span>
+          <span class="line accent">わかる。</span>
+        </h1>
+        <p class="lead hero-lead">地震・津波・大雨。日本で暮らす留学生が、自分の言葉で、すぐに動けるように。多言語の防災 Web アプリです。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://safeguard-japan.onrender.com/" target="_blank" rel="noopener">
+            <span>アプリを開く</span><span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-clear" href="https://github.com/ariful-net/safeguard-japan" target="_blank" rel="noopener">ソースコード</a>
+        </div>
+      </div>
     </div>
+
+    <!-- 右下: 公開中のアプリへの案内（スクロールすると消える） -->
+    <aside class="alert-card demo-card ld" id="alertCard" data-level="info">
+      <div class="alert-card-head">
+        <span class="alert-pulse" aria-hidden="true"></span>
+        <span class="alert-card-label">LIVE DEMO</span>
+        <span class="alert-card-auto mono">Render で公開中</span>
+      </div>
+      <div class="alert-card-body">
+        <div class="alert-shindo">4言語で使える</div>
+        <div class="demo-langs" aria-label="対応言語">
+          <span lang="ja">日本語</span><span lang="en">English</span><span lang="bn">বাংলা</span><span lang="vi">Tiếng Việt</span>
+        </div>
+        <p class="alert-msg">無料サーバーのため、しばらく使われていないと最初の表示に 30 秒〜1 分ほどかかります。</p>
+      </div>
+      <a class="alert-card-link" href="https://safeguard-japan.onrender.com/" target="_blank" rel="noopener">
+        <span>アプリを開く</span><span aria-hidden="true">↗</span>
+      </a>
+    </aside>
+
+    <!-- 右側のレール（今どの災害か） -->
+    <div class="ride-rail ld" id="rideRail" aria-hidden="true">
+      <span class="ride-rail-top mono" id="rideRailTop">01</span>
+      <span class="ride-rail-line"></span>
+      <span class="ride-rail-word mono">ALERT</span>
+      <span class="ride-rail-dot"></span>
+      <span class="ride-rail-lab">
+        <span class="rl" data-k="0">地震</span>
+        <span class="rl" data-k="1">津波</span>
+        <span class="rl" data-k="2">大雨・洪水</span>
+        <span class="rl" data-k="3">台風</span>
+        <span class="rl" data-k="4">備え</span>
+      </span>
+    </div>
+
+    <!-- 左下のカウンター -->
+    <div class="ride-counter ld" id="rideCounter" aria-live="polite">
+      <span class="ride-counter-sm mono">スクロールで4つの災害をたどる</span>
+      <span class="ride-counter-big">
+        <span class="ride-counter-word">
+          <span class="cw" data-k="0">地震</span>
+          <span class="cw" data-k="1">津波</span>
+          <span class="cw" data-k="2">大雨・洪水</span>
+          <span class="cw" data-k="3">台風</span>
+        </span>
+        <span class="ride-counter-num mono" id="rideNum"><span>01</span></span>
+      </span>
+    </div>
+
+    <!-- 右下: その場面でまずやること -->
+    <div class="ride-act glass" id="rideAct">
+      <span class="ra" data-k="0">揺れたら、まず低く・頭を守り・動かない。</span>
+      <span class="ra" data-k="1">海の近くなら、警報を待たずに高台へ。</span>
+      <span class="ra" data-k="2">警戒レベル4「避難指示」で全員避難。</span>
+      <span class="ra" data-k="3">台風が来る前に、窓・備蓄・避難先を確認。</span>
+    </div>
+
+    <!-- 下の進み具合 -->
+    <div class="ride-dashes" id="rideDashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <!-- 大雨の場面: 警戒レベル 1〜5 -->
+    <div class="ride-tl" id="rideTl" aria-hidden="true">
+      <span class="ride-tl-ln"></span>
+      <span class="ride-tl-tk" style="left:0%"><b>1</b></span>
+      <span class="ride-tl-tk" style="left:25%"><b>2</b></span>
+      <span class="ride-tl-tk" style="left:50%"><b>3</b></span>
+      <span class="ride-tl-tk" style="left:75%"><b>4</b></span>
+      <span class="ride-tl-tk" style="left:100%"><b>5</b></span>
+      <span class="ride-tl-scrub" id="rideScrub"></span>
+      <span class="ride-tl-now" id="rideNow">
+        <span class="lv" data-lv="1">警戒レベル1 · 早期注意情報</span>
+        <span class="lv" data-lv="2">警戒レベル2 · 大雨・洪水注意報</span>
+        <span class="lv" data-lv="3">警戒レベル3 · 高齢者等避難</span>
+        <span class="lv" data-lv="4">警戒レベル4 · 避難指示</span>
+        <span class="lv" data-lv="5">警戒レベル5 · 緊急安全確保</span>
+      </span>
+    </div>
+
+    <!-- 写真の上のタグ（data-u / data-v = 写真の中の位置、data-in / data-out = 表示する時間） -->
+    <div class="ride-tag" data-k="0" data-u=".45" data-v=".36" data-in="0.15" data-out="1.0"><span>倒れた高速道路</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="0" data-u=".60" data-v=".66" data-in="0.3" data-out="1.0"><span>落下物・ガラスに注意</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="1" data-u=".26" data-v=".34" data-in="2.75" data-out="4.1"><span>津波は内陸まで届く</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="1" data-u=".80" data-v=".26" data-in="2.9" data-out="4.1"><span>「遠く」より「高く」</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="2" data-u=".45" data-v=".62" data-in="4.85" data-out="6.1"><span>あふれた川・浸水した家</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="2" data-u=".36" data-v=".26" data-in="5.0" data-out="6.1"><span>山ぎわは土砂災害に注意</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="3" data-u=".50" data-v=".50" data-in="6.85" data-out="8.1"><span>台風の目</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="4" data-u=".43" data-v=".46" data-in="8.9" data-out="9.2"><span>大阪</span><i></i><b></b></div>
+
+    <!-- 最後の見出し -->
+    <div class="ride-fin" id="rideFin">
+      <div class="container">
+        <span class="eyebrow fx">CHAPTER 05 — 備え</span>
+        <h2 class="display fx"><span>備えあれば、</span><br><span class="accent">憂いなし。</span></h2>
+        <p class="lead fx">地震・津波・大雨・台風。自分の言葉で、すぐに動けるように。</p>
+        <div class="hero-cta fx">
+          <a class="btn btn-primary" href="https://safeguard-japan.onrender.com/" target="_blank" rel="noopener">
+            <span>アプリを開く</span><span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-clear" href="https://github.com/ariful-net/safeguard-japan" target="_blank" rel="noopener">ソースコード</a>
+          <a class="btn btn-clear" href="#s-story">44秒の動画を見る ↓</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 写真の出典（場面ごと） -->
+    <p class="ride-credit mono" id="rideCredit">
+      <span class="rc" data-k="0">写真: <a href="https://commons.wikimedia.org/wiki/File:Hanshin_Expressway_Nada_b059.jpg" target="_blank" rel="noopener">神戸市「1.17の記録」</a> CC BY 2.1 JP</span>
+      <span class="rc" data-k="1">写真: <a href="https://commons.wikimedia.org/wiki/File:US_Navy_110318-M-HU778-007_An_aerial_view_of_Ishinomaki,_Japan,_a_week_after_a_9.0_magnitude_earthquake_and_subsequent_tsunami_devastated_the_area.jpg" target="_blank" rel="noopener">U.S. Marine Corps</a> Public domain</span>
+      <span class="rc" data-k="2">写真: <a href="https://commons.wikimedia.org/wiki/File:%E4%BB%A4%E5%92%8C2%E5%B9%B4%EF%BC%882020%E5%B9%B4%EF%BC%897%E6%9C%883%E6%97%A5%E3%81%8B%E3%82%89%E3%81%AE%E5%A4%A7%E9%9B%A8%E3%83%BB%E6%96%9C%E3%82%81%E5%86%99%E7%9C%9F%E3%83%BB%E7%90%83%E7%A3%A8%E5%B7%9D%E5%9C%B0%E5%8C%BA%EF%BC%88%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E3%80%81%E8%8A%A6%E5%8C%97%E7%94%BA%E3%80%81%E7%90%83%E7%A3%A8%E6%9D%91%EF%BC%89124A2468.jpg" target="_blank" rel="noopener">国土地理院</a> CC BY 4.0</span>
+      <span class="rc" data-k="3">写真: <a href="https://commons.wikimedia.org/wiki/File:Hagibis_2019-10-09_0415Z.jpg" target="_blank" rel="noopener">NASA MODIS</a> Public domain</span>
+      <span class="rc" data-k="4">写真: <a href="https://commons.wikimedia.org/wiki/File:ISS-62_Osaka,_Japan_at_night.jpg" target="_blank" rel="noopener">NASA</a> Public domain</span>
+    </p>
   </div>
 </section>
 
-<section id="features">
-  <div class="wrap">
-    <span class="eyebrow">Features</span>
-    <h2>できること</h2>
-    <div class="grid">
-      <div class="card"><span class="num">01</span><h3>災害情報</h3><p>気象庁の最新の地震情報を、震度と地域を選んだ言語に直して表示。警報の種類ごとに取るべき行動を示します。</p><code>/alert-info</code></div>
-      <div class="card"><span class="num">02</span><h3>避難所マップ</h3><p>日本全国の指定緊急避難場所（国土地理院データ）から近い場所を探し、徒歩ルート・所要時間・到着判定まで案内します。地図をタップすれば、どこでも検索できます。</p><code>/shelters</code></div>
-      <div class="card"><span class="num">03</span><h3>安否メッセージ</h3><p>家族や学校に送る安否メッセージを多言語で作成。内容はサーバーに送りません。</p><code>/safety-status</code></div>
-      <div class="card"><span class="num">04</span><h3>防災の備え</h3><p>人数と日数から備蓄量を計算するカリキュレーターと、チェックリスト、災害別の行動。</p><code>/prepare</code></div>
-      <div class="card"><span class="num">05</span><h3>天気バー</h3><p>現在地の天気を常に画面上部に表示。大雨への備えに。</p><code>/api/weather</code></div>
-      <div class="card"><span class="num">06</span><h3>オフライン対応</h3><p>Service Worker で、通信が不安定なときも基本画面を表示できます。</p><code>sw.js</code></div>
+<main>
+  <!-- 01 ストーリー動画 -->
+  <section class="section story" id="s-story">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">01</div>
+        <div>
+          <span class="eyebrow">STORY</span>
+          <h2 class="h-section">44秒でわかる、避難の流れ</h2>
+          <p class="lead">留学生のアニカが、台所で料理をしているときに大きな地震が起きます。机の下で身を守り、揺れが収まってから靴をはき、階段で公園まで避難するまでの流れを見てください。</p>
+        </div>
+      </div>
+      <div class="story-grid">
+        <figure class="story-player">
+          <video id="storyVideo" controls preload="metadata" playsinline poster="assets/evacuation-story-poster.jpg">
+            <source src="assets/evacuation-story.mp4" type="video/mp4">
+            <track kind="subtitles" src="assets/captions-ja.vtt" srclang="ja" label="日本語" default>
+            <track kind="subtitles" src="assets/captions-en.vtt" srclang="en" label="English">
+            <track kind="subtitles" src="assets/captions-bn.vtt" srclang="bn" label="বাংলা">
+            <track kind="subtitles" src="assets/captions-vi.vtt" srclang="vi" label="Tiếng Việt">
+          </video>
+          <figcaption class="muted">字幕は 日本語 / English / বাংলা / Tiếng Việt から選べます。</figcaption>
+        </figure>
+        <ol class="story-chapters" id="storyChapters">
+          <li><button type="button" data-t="0"><span class="mono">00:00</span><span>料理中</span></button></li>
+          <li><button type="button" data-t="6"><span class="mono">00:06</span><span>緊急地震速報</span></button></li>
+          <li><button type="button" data-t="10"><span class="mono">00:10</span><span>机の下で身を守る</span></button></li>
+          <li><button type="button" data-t="20"><span class="mono">00:20</span><span>火とガスの確認</span></button></li>
+          <li><button type="button" data-t="25"><span class="mono">00:25</span><span>靴をはく</span></button></li>
+          <li><button type="button" data-t="30"><span class="mono">00:30</span><span>階段で避難</span></button></li>
+          <li><button type="button" data-t="36"><span class="mono">00:36</span><span>公園へ</span></button></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 できること -->
+  <section class="section" id="s-features">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">02</div>
+        <div>
+          <span class="eyebrow">FEATURES</span>
+          <h2 class="h-section">できること</h2>
+          <p class="lead">会員登録もログインもいりません。開いたその場で使えます。</p>
+        </div>
+      </div>
+      <div class="feat-grid">
+        <article class="card feat"><span class="num">01</span><h3>災害情報</h3><p>気象庁の最新の地震情報を、震度と地域を選んだ言語に直して表示。警報の種類ごとに取るべき行動を示します。</p><code>/alert-info</code></article>
+        <article class="card feat"><span class="num">02</span><h3>避難所マップ</h3><p>日本全国の指定緊急避難場所（国土地理院データ）から近い場所を探し、徒歩ルート・所要時間・到着判定まで案内します。地図をタップすれば、どこでも検索できます。</p><code>/shelters</code></article>
+        <article class="card feat"><span class="num">03</span><h3>安否メッセージ</h3><p>家族や学校に送る安否メッセージを多言語で作成。内容はサーバーに送りません。</p><code>/safety-status</code></article>
+        <article class="card feat"><span class="num">04</span><h3>防災の備え</h3><p>人数と日数から備蓄量を計算するカリキュレーターと、チェックリスト、災害別の行動。</p><code>/prepare</code></article>
+        <article class="card feat"><span class="num">05</span><h3>天気バー</h3><p>現在地のこれから12時間の天気を、スクロールしても常に画面の一番上に表示。大雨への備えに。</p><code>/api/weather</code></article>
+        <article class="card feat"><span class="num">06</span><h3>オフライン対応</h3><p>Service Worker で、通信が不安定なときも基本画面を表示できます。</p><code>sw.js</code></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 技術スタック -->
+  <section class="section" id="s-tech">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">03</div>
+        <div>
+          <span class="eyebrow">TECH</span>
+          <h2 class="h-section">技術スタック</h2>
+        </div>
+      </div>
+      <div class="stack">
+        <span class="chip">Java 17</span><span class="chip">Spring Boot 3.3</span><span class="chip">Thymeleaf</span><span class="chip">MyBatis</span><span class="chip">H2 / MariaDB</span><span class="chip">Caffeine</span><span class="chip">Leaflet + OpenStreetMap</span><span class="chip">Service Worker</span><span class="chip">Render (Docker)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 ご利用にあたって -->
+  <section class="section" id="s-note">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-num" aria-hidden="true">04</div>
+        <div>
+          <span class="eyebrow">NOTE</span>
+          <h2 class="h-section">ご利用にあたって</h2>
+        </div>
+      </div>
+      <div class="card note-card">
+        <ul>
+          <li>学習用のプロジェクトです。避難所は国土地理院「指定緊急避難場所データ」を表示しています。指定は変わることがあります。</li>
+          <li>正式な警報・注意報は気象庁、避難所はお住まいの自治体の情報を必ず確認してください。</li>
+          <li>徒歩ルートは FOSSGIS の公開 OSRM サーバー、天気は Open-Meteo を利用しています。</li>
+        </ul>
+        <p class="cold">無料サーバーのため、しばらく使われていないと最初の表示に 30 秒〜1 分ほどかかります。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 緊急連絡先 -->
+  <section class="emergency" aria-labelledby="emTitle">
+    <div class="container emergency-inner">
+      <div class="emergency-title"><span class="eyebrow" id="emTitle">緊急連絡先</span></div>
+      <a class="em-item is-red" href="tel:110"><span class="em-num">110</span><span class="em-label">警察</span></a>
+      <a class="em-item is-red" href="tel:119"><span class="em-num">119</span><span class="em-label">消防・救急</span></a>
+      <a class="em-item" href="tel:171"><span class="em-num">171</span><span class="em-label">災害用伝言ダイヤル</span></a>
+      <a class="em-item" href="tel:%237119"><span class="em-num">#7119</span><span class="em-label">救急相談（迷ったら）</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill="none" stroke="#c8102e" stroke-width="1"/>
+        <circle cx="16" cy="16" r="9.5" fill="#c8102e"/>
+        <path d="M8.5 12.6h15M10 15h12M11.6 12.6v10.4M20.4 12.6v10.4" stroke="#f3efe7" stroke-width="1.5" fill="none"/>
+      </svg>
+      <p class="footer-lead">留学生が自分の言葉で、すぐに動けるように。</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <h3>リンク</h3>
+        <ul>
+          <li><a href="https://safeguard-japan.onrender.com/" target="_blank" rel="noopener">アプリを開く</a></li>
+          <li><a href="https://github.com/ariful-net/safeguard-japan" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="#s-story">ストーリー動画</a></li>
+          <li><a href="#s-features">できること</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>データ</h3>
+        <ul>
+          <li><a href="https://www.jma.go.jp/" target="_blank" rel="noopener">地震情報: 気象庁</a></li>
+          <li><a href="https://www.gsi.go.jp/bousaichiri/hinanbasho.html" target="_blank" rel="noopener">避難所: 国土地理院</a></li>
+          <li><a href="https://open-meteo.com/" target="_blank" rel="noopener">天気: Open-Meteo</a></li>
+          <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">地図: OpenStreetMap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>方針</h3>
+        <ul>
+          <li>会員登録・ログインなし</li>
+          <li>位置情報は保存しません</li>
+          <li>オフラインでも使えます</li>
+        </ul>
+      </div>
+      <div>
+        <h3>写真</h3>
+        <ul class="footer-credits">
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hanshin_Expressway_Nada_b059.jpg" target="_blank" rel="noopener">地震: 神戸市「1.17の記録」CC BY 2.1 JP</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:US_Navy_110318-M-HU778-007_An_aerial_view_of_Ishinomaki,_Japan,_a_week_after_a_9.0_magnitude_earthquake_and_subsequent_tsunami_devastated_the_area.jpg" target="_blank" rel="noopener">津波: U.S. Marine Corps · Public domain</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:%E4%BB%A4%E5%92%8C2%E5%B9%B4%EF%BC%882020%E5%B9%B4%EF%BC%897%E6%9C%883%E6%97%A5%E3%81%8B%E3%82%89%E3%81%AE%E5%A4%A7%E9%9B%A8%E3%83%BB%E6%96%9C%E3%82%81%E5%86%99%E7%9C%9F%E3%83%BB%E7%90%83%E7%A3%A8%E5%B7%9D%E5%9C%B0%E5%8C%BA%EF%BC%88%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E3%80%81%E8%8A%A6%E5%8C%97%E7%94%BA%E3%80%81%E7%90%83%E7%A3%A8%E6%9D%91%EF%BC%89124A2468.jpg" target="_blank" rel="noopener">大雨: 国土地理院 · CC BY 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hagibis_2019-10-09_0415Z.jpg" target="_blank" rel="noopener">台風: NASA MODIS · Public domain</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:ISS-62_Osaka,_Japan_at_night.jpg" target="_blank" rel="noopener">夜の大阪: NASA · Public domain</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 SafeGuard Japan</span>
+      <span class="jp">備えあれば憂いなし</span>
     </div>
   </div>
-</section>
+</footer>
 
-<section>
-  <div class="wrap">
-    <span class="eyebrow">Tech</span>
-    <h2>技術スタック</h2>
-    <div class="stack">
-      <span>Java 17</span><span>Spring Boot 3.3</span><span>Thymeleaf</span><span>MyBatis</span><span>H2 / MariaDB</span><span>Caffeine</span><span>Leaflet + OpenStreetMap</span><span>Service Worker</span><span>Render (Docker)</span>
-    </div>
-  </div>
-</section>
+<!-- 透明ガラス（Clear）用: 背景を少しだけ波打たせるフィルター。Chrome 系のみ効く -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="lg-refract" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
-<section>
-  <div class="wrap">
-    <div class="caution">
-      <span class="eyebrow">Note</span>
-      <h2 style="margin-bottom:16px">ご利用にあたって</h2>
-      <ul>
-        <li>学習用のプロジェクトです。避難所は国土地理院「指定緊急避難場所データ」を表示しています。指定は変わることがあります。</li>
-        <li>正式な警報・注意報は気象庁、避難所はお住まいの自治体の情報を必ず確認してください。</li>
-        <li>徒歩ルートは FOSSGIS の公開 OSRM サーバー、天気は Open-Meteo を利用しています。</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<div class="wrap">
-  <footer>
-    <span>SafeGuard Japan</span>
-    <a href="https://github.com/ariful-net/safeguard-japan">github.com/ariful-net/safeguard-japan</a>
-  </footer>
-</div>
+<script>
+  /* スマホのメニュー開閉と、動画のチャプター */
+  document.addEventListener('DOMContentLoaded', function () {
+    var toggle = document.getElementById('menuToggle');
+    var nav = document.getElementById('mainNav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () {
+        var open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+      nav.addEventListener('click', function (e) {
+        if (e.target.closest('a')) { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+    var video = document.getElementById('storyVideo');
+    var list = document.getElementById('storyChapters');
+    if (video && list) {
+      var buttons = Array.prototype.slice.call(list.querySelectorAll('button'));
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          video.currentTime = Number(b.dataset.t) || 0;
+          var p = video.play(); if (p && p.catch) p.catch(function () {});
+        });
+      });
+      video.addEventListener('timeupdate', function () {
+        var t = video.currentTime, active = buttons[0];
+        buttons.forEach(function (b) { if (t >= Number(b.dataset.t)) active = b; });
+        buttons.forEach(function (b) { b.classList.toggle('is-current', b === active); });
+      });
+    }
+  });
+</script>
+<script src="assets/js/ride.js"></script>
 </body>
 </html>
