@@ -7,6 +7,7 @@
   <link rel="stylesheet" th:href="@{/css/pages.css}">
 </head>
 <body class="page-prepare">
+<div th:replace="~{fragments/layout :: pageBg('night')}"></div>
 <div class="offline-banner" th:text="#{common.offline}">オフラインです</div>
 <div th:replace="~{fragments/layout :: weatherBar}"></div>
 <header th:replace="~{fragments/layout :: siteHeader('prepare', false)}"></header>

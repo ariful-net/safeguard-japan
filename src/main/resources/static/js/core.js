@@ -36,10 +36,69 @@
     document.cookie = 'sg_lang=' + lang + '; path=/; max-age=31536000; SameSite=Lax';
   }
 
+  /* ---------- 言語切替で今いる位置を保つ ----------
+     ページを読み直すと先頭に戻ってしまうため、切替の直前に
+     「画面上端にあるセクションと、その中のどの割合の位置か」を覚えておき、
+     読み込み後に同じ場所へ戻す。言語によって文章の長さが変わっても
+     セクション単位で合わせるので、ほぼ同じ場所に戻れる。 */
+  const POS_KEY = 'sg_keep_pos';
+
+  function rememberPosition() {
+    const y = window.scrollY || 0;
+    let anchor = null;
+    let off = 0;
+    let ratio = 0;
+    document.querySelectorAll('section[id], footer[id], .site-footer').forEach((el) => {
+      const top = el.getBoundingClientRect().top + y;
+      if (top <= y + 1 && (!anchor || top >= anchor.top)) anchor = { el, top };
+    });
+    if (anchor) {
+      off = y - anchor.top;
+      ratio = anchor.el.offsetHeight ? off / anchor.el.offsetHeight : 0;
+    }
+    try {
+      sessionStorage.setItem(POS_KEY, JSON.stringify({
+        path: location.pathname,
+        y,
+        id: anchor && anchor.el.id ? anchor.el.id : null,
+        cls: anchor && !anchor.el.id ? anchor.el.className : null,
+        off,
+        ratio,
+        bottom: Math.ceil(y + window.innerHeight) >= document.documentElement.scrollHeight - 2
+      }));
+    } catch (e) { /* 保存できなくても切替自体は行う */ }
+  }
+
+  function restorePosition() {
+    let saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null');
+      sessionStorage.removeItem(POS_KEY);
+    } catch (e) { return; }
+    if (!saved || saved.path !== location.pathname) return;
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+    const target = () => {
+      if (saved.bottom) return document.documentElement.scrollHeight;
+      const el = saved.id ? document.getElementById(saved.id)
+        : (saved.cls ? document.querySelector('.' + String(saved.cls).trim().split(/\s+/).join('.')) : null);
+      if (!el) return saved.y;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      // 言語で文章の長さが変わるので、セクション内の割合で合わせる
+      return top + el.offsetHeight * saved.ratio;
+    };
+    const go = () => window.scrollTo({ top: target(), left: 0, behavior: 'instant' });
+    go();
+    // 画像や天気の読み込みでレイアウトが少し動くので、何度か合わせ直す
+    requestAnimationFrame(go);
+    window.addEventListener('load', () => { go(); setTimeout(go, 250); }, { once: true });
+  }
+
   SG.setLang = function (lang) {
     if (!LANGS.includes(lang)) lang = 'ja';
     SG.store.set(LANG_KEY, lang);
     writeLangCookie(lang);
+    rememberPosition();
     const url = new URL(location.href);
     url.searchParams.set('lang', lang);
     location.href = url.toString();
@@ -166,6 +225,7 @@
 
   /* ---------- 画面の初期化 ---------- */
   document.addEventListener('DOMContentLoaded', () => {
+    restorePosition();
     const sel = document.getElementById('langSelect');
     if (sel) sel.addEventListener('change', () => SG.setLang(sel.value));
 

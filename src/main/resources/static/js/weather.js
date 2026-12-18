@@ -107,7 +107,7 @@
   async function load() {
     const pos = await resolvePosition();
     try {
-      const data = await SG.fetchJSON(SG.withLang('/api/weather', { lat: pos.lat.toFixed(2), lon: pos.lon.toFixed(2) }));
+      const data = await SG.fetchJSON(SG.withLang('/api/weather', { lat: pos.lat.toFixed(2), lon: pos.lon.toFixed(2) }), { timeout: 15000 });
       if (data && data.status === 'OK') SG.store.set(CACHE_KEY, { data, isDefault: pos.isDefault });
       render(data, pos);
     } catch (e) {

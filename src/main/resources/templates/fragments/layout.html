@@ -23,6 +23,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600&family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
     <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/glass.css}">
   </th:block>
 </head>
 <body>
@@ -85,6 +86,9 @@
   </div>
 </section>
 
+<!-- ============ 背景写真（災害の種類ごと） ============ -->
+<div th:fragment="pageBg(scene)" class="page-bg" th:attr="data-scene=${scene}" aria-hidden="true"></div>
+
 <!-- ============ フッター ============ -->
 <footer th:fragment="siteFooter" class="site-footer">
   <div class="container">
@@ -122,6 +126,16 @@
           <li th:text="#{footer.policy.offline}">オフラインでも使えます</li>
         </ul>
       </div>
+      <div>
+        <h3 th:text="#{footer.col.photos}">写真</h3>
+        <ul class="footer-credits">
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hanshin_Expressway_Nada_b059.jpg" target="_blank" rel="noopener">地震: 神戸市「1.17の記録」CC BY 2.1 JP</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:US_Navy_110318-M-HU778-007_An_aerial_view_of_Ishinomaki,_Japan,_a_week_after_a_9.0_magnitude_earthquake_and_subsequent_tsunami_devastated_the_area.jpg" target="_blank" rel="noopener">津波: U.S. Marine Corps · Public domain</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:%E4%BB%A4%E5%92%8C2%E5%B9%B4%EF%BC%882020%E5%B9%B4%EF%BC%897%E6%9C%883%E6%97%A5%E3%81%8B%E3%82%89%E3%81%AE%E5%A4%A7%E9%9B%A8%E3%83%BB%E6%96%9C%E3%82%81%E5%86%99%E7%9C%9F%E3%83%BB%E7%90%83%E7%A3%A8%E5%B7%9D%E5%9C%B0%E5%8C%BA%EF%BC%88%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E3%80%81%E8%8A%A6%E5%8C%97%E7%94%BA%E3%80%81%E7%90%83%E7%A3%A8%E6%9D%91%EF%BC%89124A2468.jpg" target="_blank" rel="noopener">大雨: 国土地理院 · CC BY 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hagibis_2019-10-09_0415Z.jpg" target="_blank" rel="noopener">台風: NASA MODIS · Public domain</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:ISS-62_Osaka,_Japan_at_night.jpg" target="_blank" rel="noopener">夜の大阪: NASA · Public domain</a></li>
+        </ul>
+      </div>
     </div>
     <div class="footer-bottom">
       <span th:text="#{footer.copy}">© 2026 SafeGuard Japan</span>
@@ -133,6 +147,13 @@
 <!-- ============ スクリプト ============ -->
 <th:block th:fragment="scripts">
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
+  <!-- 透明ガラス（Clear）用: 背景を少しだけ波打たせるフィルター。対応ブラウザ（Chrome 系）のみ効く -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="lg-refract" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
   <script th:inline="javascript">
     /* JS 用の多言語文言（サーバーで選択言語に解決済み） */
     window.SG = {

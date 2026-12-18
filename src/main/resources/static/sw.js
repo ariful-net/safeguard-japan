@@ -7,18 +7,18 @@
    - 地図タイル・動画: キャッシュしない（タイルはオンライン時のみ / 動画は容量が大きい）
    更新時は VERSION を上げること。
    ========================================================= */
-const VERSION = 'sg-v1.1.0';
+const VERSION = 'sg-v1.2.5';
 const PAGE_CACHE = VERSION + '-pages';
 const ASSET_CACHE = VERSION + '-assets';
 const FONT_CACHE = 'sg-fonts';
 
 const PAGES = ['/', '/shelters', '/prepare', '/safety-status', '/alert-info', '/safety-status/sent', '/offline'];
 const ASSETS = [
-  '/css/base.css', '/css/home.css', '/css/shelters.css', '/css/pages.css',
-  '/js/core.js', '/js/weather.js', '/js/alert.js', '/js/shelters.js', '/js/safety.js', '/js/prepare.js', '/js/story-video.js',
+  '/css/base.css', '/css/glass.css', '/css/ride.css', '/css/home.css', '/css/shelters.css', '/css/pages.css',
+  '/js/core.js', '/js/weather.js', '/js/alert.js', '/js/ride.js', '/js/shelters.js', '/js/safety.js', '/js/prepare.js', '/js/story-video.js',
   '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css',
   '/vendor/leaflet/images/marker-icon.png', '/vendor/leaflet/images/marker-shadow.png',
-  '/img/hero-hanshin.jpg', '/img/icon-192.png', '/img/favicon.png',
+  '/img/scenes/earthquake.jpg', '/img/scenes/tsunami.jpg', '/img/scenes/flood.jpg', '/img/scenes/typhoon.jpg', '/img/scenes/night.jpg', '/img/icon-192.png', '/img/favicon.png',
   '/video/evacuation-story-poster.jpg',
   '/manifest.json'
 ];

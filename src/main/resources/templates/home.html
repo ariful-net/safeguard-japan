@@ -4,74 +4,168 @@
   <title th:text="#{home.title}">SafeGuard Japan</title>
   <th:block th:replace="~{fragments/layout :: headAssets}"></th:block>
   <link rel="stylesheet" th:href="@{/css/home.css}">
+  <link rel="stylesheet" th:href="@{/css/ride.css}">
 </head>
 <body class="page-home">
 <div class="offline-banner" th:text="#{common.offline}">オフラインです</div>
 <div th:replace="~{fragments/layout :: weatherBar}"></div>
 
-<!-- ================= HERO ================= -->
-<section class="hero" id="top">
-  <div class="hero-bg" aria-hidden="true">
-    <div class="hero-photo"></div>
-    <div class="hero-moon"></div>
-    <div class="hero-grain"></div>
-  </div>
+<!-- ================= RIDE（スクロールで災害をたどるヒーロー） =================
+  スクロール量を 0〜10 の時間軸に変換し、写真・カウンター・タグ・最後の見出しを動かす（js/ride.js）。
+  写真はすべて著作権フリー（パブリックドメイン / CC BY / CC BY-SA）。出典は下のクレジット行とフッター。 -->
+<!-- ヘッダーは演出の外に置き、ページの最後まで画面上部（天気バーの下）に残す -->
+<header th:replace="~{fragments/layout :: siteHeader('home', true)}"></header>
 
-  <header th:replace="~{fragments/layout :: siteHeader('home', true)}"></header>
+<section class="ride" id="top" aria-label="SafeGuard Japan">
+  <div class="ride-stage" id="rideStage">
+    <div class="ride-layer" data-k="0"><img src="/img/scenes/earthquake.jpg" th:src="@{/img/scenes/earthquake.jpg}" th:alt="#{ride.alt.0}" alt="" decoding="async" fetchpriority="high"></div>
+    <div class="ride-layer" data-k="1"><img src="/img/scenes/tsunami.jpg" th:src="@{/img/scenes/tsunami.jpg}" th:alt="#{ride.alt.1}" alt="" decoding="async" loading="lazy"></div>
+    <div class="ride-layer" data-k="2"><img src="/img/scenes/flood.jpg" th:src="@{/img/scenes/flood.jpg}" th:alt="#{ride.alt.2}" alt="" decoding="async" loading="lazy"></div>
+    <div class="ride-layer" data-k="3"><img src="/img/scenes/typhoon.jpg" th:src="@{/img/scenes/typhoon.jpg}" th:alt="#{ride.alt.3}" alt="" decoding="async" loading="lazy"></div>
+    <div class="ride-layer" data-k="4"><img src="/img/scenes/night.jpg" th:src="@{/img/scenes/night.jpg}" th:alt="#{ride.alt.4}" alt="" decoding="async" loading="lazy"></div>
+    <div class="ride-shade" aria-hidden="true"></div>
+    <div class="ride-trace" id="rideTrace" aria-hidden="true"></div>
 
-  <div class="hero-content container" id="main">
-    <span class="eyebrow" th:text="#{home.chapter}">CHAPTER 01 — 最初の1分</span>
-    <h1 class="display hero-title">
-      <span class="line" th:text="#{home.hero.line1}">揺れた瞬間、</span>
-      <span class="line" th:text="#{home.hero.line2}">次にやることが</span>
-      <span class="line accent" th:text="#{home.hero.line3}">わかる。</span>
-    </h1>
-    <p class="lead hero-lead" th:text="#{home.hero.lead}">地震・津波・大雨。</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" th:href="@{/shelters(lang=${lang})}">
-        <span th:text="#{home.cta.shelter}">近くの避難所を探す</span><span class="arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="btn" th:href="@{/prepare(lang=${lang})}" th:text="#{home.cta.prepare}">今日できる備え</a>
-    </div>
-  </div>
-
-  <p class="hero-vertical" aria-hidden="true" th:text="#{home.vertical}">備えあれば憂いなし</p>
-  <div class="hero-word" aria-hidden="true">SAFE</div>
-
-  <!-- 最新の地震情報カード（/api/alert で60秒ごとに更新） -->
-  <aside class="alert-card" id="alertCard"
-         th:attr="data-level=${alert.level()},data-status=${alert.status()}"
-         aria-live="polite">
-    <div class="alert-card-head">
-      <span class="alert-pulse" aria-hidden="true"></span>
-      <span class="alert-card-label" th:text="#{alert.card.label}">最新の地震情報</span>
-      <span class="alert-card-auto mono" th:text="#{alert.auto}">60秒ごとに自動更新</span>
-    </div>
-    <div class="alert-card-body" id="alertBody">
-      <th:block th:if="${alert.status() == 'OK'}">
-        <div class="alert-shindo" th:text="${alert.intensityText()}">震度4</div>
-        <div class="alert-meta">
-          <span><span class="muted" th:text="#{alert.area}">震源</span> <b th:text="${alert.area()}">大阪府北部</b></span>
-          <span th:if="${alert.magnitude() != null}"><span class="muted" th:text="#{alert.magnitude}">M</span> <b th:text="${alert.magnitude()}">5.0</b></span>
+    <!-- 最初の見出し（スクロールすると消える） -->
+    <div class="ride-hero ld" id="rideHero">
+      <div class="container" id="main">
+        <span class="eyebrow" th:text="#{home.chapter}">CHAPTER 01 — 最初の1分</span>
+        <h1 class="display hero-title">
+          <span class="line" th:text="#{home.hero.line1}">揺れた瞬間、</span>
+          <span class="line" th:text="#{home.hero.line2}">次にやることが</span>
+          <span class="line accent" th:text="#{home.hero.line3}">わかる。</span>
+        </h1>
+        <p class="lead hero-lead" th:text="#{home.hero.lead}">地震・津波・大雨。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" th:href="@{/shelters(lang=${lang})}">
+            <span th:text="#{home.cta.shelter}">近くの避難所を探す</span><span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-clear" th:href="@{/prepare(lang=${lang})}" th:text="#{home.cta.prepare}">今日できる備え</a>
         </div>
-        <time class="alert-time mono" th:attr="datetime=${alert.reportedAt()}" th:text="${alert.reportedAt()}"></time>
-        <p class="alert-msg" th:text="#{alert.level.__${alert.level()}__}">小さな揺れを観測しました。</p>
-        <p class="alert-stale" th:if="${alert.stale()}" th:text="#{alert.stale}"></p>
-      </th:block>
-      <p class="alert-msg" th:if="${alert.status() == 'NONE'}" th:text="#{alert.none}">情報はありません</p>
-      <p class="alert-msg" th:if="${alert.status() == 'OFFLINE'}" th:text="#{alert.offline}">オフライン</p>
+      </div>
     </div>
-    <a class="alert-card-link" th:href="@{/alert-info(lang=${lang})}">
-      <span th:text="#{alert.more}">詳しく見る</span><span aria-hidden="true">↗</span>
-    </a>
-  </aside>
 
-  <nav class="hero-index container" aria-label="Sections">
-    <a href="#s-alert"><span class="n">01</span><span class="t" th:text="#{home.index.1}">警報</span></a>
-    <a href="#s-story"><span class="n">02</span><span class="t" th:text="#{home.index.2}">ストーリー</span></a>
-    <a href="#s-shelter"><span class="n">03</span><span class="t" th:text="#{home.index.3}">避難所</span></a>
-    <a href="#s-prepare"><span class="n">04</span><span class="t" th:text="#{home.index.4}">備え</span></a>
-  </nav>
+    <!-- 最新の地震情報カード（/api/alert で60秒ごとに更新） -->
+    <aside class="alert-card ld" id="alertCard"
+           th:attr="data-level=${alert.level()},data-status=${alert.status()}"
+           aria-live="polite">
+      <div class="alert-card-head">
+        <span class="alert-pulse" aria-hidden="true"></span>
+        <span class="alert-card-label" th:text="#{alert.card.label}">最新の地震情報</span>
+        <span class="alert-card-auto mono" th:text="#{alert.auto}">60秒ごとに自動更新</span>
+      </div>
+      <div class="alert-card-body" id="alertBody">
+        <th:block th:if="${alert.status() == 'OK'}">
+          <div class="alert-shindo" th:text="${alert.intensityText()}">震度4</div>
+          <div class="alert-meta">
+            <span><span class="muted" th:text="#{alert.area}">震源</span> <b th:text="${alert.area()}">大阪府北部</b></span>
+            <span th:if="${alert.magnitude() != null}"><span class="muted" th:text="#{alert.magnitude}">M</span> <b th:text="${alert.magnitude()}">5.0</b></span>
+          </div>
+          <time class="alert-time mono" th:attr="datetime=${alert.reportedAt()}" th:text="${alert.reportedAt()}"></time>
+          <p class="alert-msg" th:text="#{alert.level.__${alert.level()}__}">小さな揺れを観測しました。</p>
+          <p class="alert-stale" th:if="${alert.stale()}" th:text="#{alert.stale}"></p>
+        </th:block>
+        <p class="alert-msg" th:if="${alert.status() == 'NONE'}" th:text="#{alert.none}">情報はありません</p>
+        <p class="alert-msg" th:if="${alert.status() == 'OFFLINE'}" th:text="#{alert.offline}">オフライン</p>
+      </div>
+      <a class="alert-card-link" th:href="@{/alert-info(lang=${lang})}">
+        <span th:text="#{alert.more}">詳しく見る</span><span aria-hidden="true">↗</span>
+      </a>
+    </aside>
+
+    <!-- 右側のレール（今どの災害か） -->
+    <div class="ride-rail ld" id="rideRail" aria-hidden="true">
+      <span class="ride-rail-top mono" id="rideRailTop">01</span>
+      <span class="ride-rail-line"></span>
+      <span class="ride-rail-word mono" th:text="#{ride.rail}">ALERT</span>
+      <span class="ride-rail-dot"></span>
+      <span class="ride-rail-lab">
+        <span class="rl" data-k="0" th:text="#{ride.k0}">地震</span>
+        <span class="rl" data-k="1" th:text="#{ride.k1}">津波</span>
+        <span class="rl" data-k="2" th:text="#{ride.k2}">大雨・洪水</span>
+        <span class="rl" data-k="3" th:text="#{ride.k3}">台風</span>
+        <span class="rl" data-k="4" th:text="#{ride.k4}">備え</span>
+      </span>
+    </div>
+
+    <!-- 左下のカウンター（STEP 01〜04） -->
+    <div class="ride-counter ld" id="rideCounter" aria-live="polite">
+      <span class="ride-counter-sm mono" th:text="#{ride.scroll}">スクロールで4つの災害をたどる</span>
+      <span class="ride-counter-big">
+        <span class="ride-counter-word">
+          <span class="cw" data-k="0" th:text="#{ride.k0}">地震</span>
+          <span class="cw" data-k="1" th:text="#{ride.k1}">津波</span>
+          <span class="cw" data-k="2" th:text="#{ride.k2}">大雨・洪水</span>
+          <span class="cw" data-k="3" th:text="#{ride.k3}">台風</span>
+        </span>
+        <span class="ride-counter-num mono" id="rideNum"><span>01</span></span>
+      </span>
+    </div>
+
+    <!-- 右下: その場面でまずやること -->
+    <div class="ride-act glass" id="rideAct">
+      <span class="ra" data-k="0" th:text="#{ride.act0}">揺れたら、まず低く・頭を守り・動かない。</span>
+      <span class="ra" data-k="1" th:text="#{ride.act1}">海の近くなら、警報を待たずに高台へ。</span>
+      <span class="ra" data-k="2" th:text="#{ride.act2}">警戒レベル4「避難指示」で全員避難。</span>
+      <span class="ra" data-k="3" th:text="#{ride.act3}">台風が来る前に、窓・備蓄・避難先を確認。</span>
+    </div>
+
+    <!-- 下の進み具合（5本のダッシュ） -->
+    <div class="ride-dashes" id="rideDashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+    <!-- 大雨の場面: 警戒レベル 1〜5 のタイムライン -->
+    <div class="ride-tl" id="rideTl" aria-hidden="true">
+      <span class="ride-tl-ln"></span>
+      <span class="ride-tl-tk" style="left:0%"><b>1</b></span>
+      <span class="ride-tl-tk" style="left:25%"><b>2</b></span>
+      <span class="ride-tl-tk" style="left:50%"><b>3</b></span>
+      <span class="ride-tl-tk" style="left:75%"><b>4</b></span>
+      <span class="ride-tl-tk" style="left:100%"><b>5</b></span>
+      <span class="ride-tl-scrub" id="rideScrub"></span>
+      <span class="ride-tl-now" id="rideNow">
+        <span class="lv" data-lv="1" th:text="#{ride.lv1}">警戒レベル1 · 早期注意情報</span>
+        <span class="lv" data-lv="2" th:text="#{ride.lv2}">警戒レベル2 · 大雨・洪水注意報</span>
+        <span class="lv" data-lv="3" th:text="#{ride.lv3}">警戒レベル3 · 高齢者等避難</span>
+        <span class="lv" data-lv="4" th:text="#{ride.lv4}">警戒レベル4 · 避難指示</span>
+        <span class="lv" data-lv="5" th:text="#{ride.lv5}">警戒レベル5 · 緊急安全確保</span>
+      </span>
+    </div>
+
+    <!-- 写真の上のタグ（data-u / data-v = 写真の中の位置 0〜1、data-in / data-out = 表示する時間） -->
+    <div class="ride-tag" data-k="0" data-u=".45" data-v=".36" data-in="0.15" data-out="1.0"><span th:text="#{ride.tag.e1}">倒れた高架道路</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="0" data-u=".60" data-v=".66" data-in="0.3" data-out="1.0"><span th:text="#{ride.tag.e2}">落下物・ガラスに注意</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="1" data-u=".26" data-v=".34" data-in="2.75" data-out="4.1"><span th:text="#{ride.tag.t1}">津波は内陸まで届く</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="1" data-u=".80" data-v=".26" data-in="2.9" data-out="4.1"><span th:text="#{ride.tag.t2}">「遠く」より「高く」</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="2" data-u=".45" data-v=".62" data-in="4.85" data-out="6.1"><span th:text="#{ride.tag.f1}">あふれた川・浸水した家</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="2" data-u=".36" data-v=".26" data-in="5.0" data-out="6.1"><span th:text="#{ride.tag.f2}">山ぎわは土砂災害に注意</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="3" data-u=".50" data-v=".50" data-in="6.85" data-out="8.1"><span th:text="#{ride.tag.y1}">台風の目</span><i></i><b></b></div>
+    <div class="ride-tag" data-k="4" data-u=".43" data-v=".46" data-in="8.9" data-out="9.2"><span th:text="#{ride.tag.n1}">大阪</span><i></i><b></b></div>
+
+    <!-- 最後の見出し -->
+    <div class="ride-fin" id="rideFin">
+      <div class="container">
+        <span class="eyebrow fx" th:text="#{ride.fin.eyebrow}">CHAPTER 05 — 備え</span>
+        <h2 class="display fx"><span th:text="#{ride.fin.title1}">備えあれば、</span><br><span class="accent" th:text="#{ride.fin.title2}">憂いなし。</span></h2>
+        <p class="lead fx" th:text="#{ride.fin.lead}">地震・津波・大雨・台風。自分の言葉で、すぐに動けるように。</p>
+        <div class="hero-cta fx">
+          <a class="btn btn-primary" th:href="@{/shelters(lang=${lang})}">
+            <span th:text="#{home.cta.shelter}">近くの避難所を探す</span><span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-clear" th:href="@{/prepare(lang=${lang})}" th:text="#{home.cta.prepare}">今日できる備え</a>
+          <a class="btn btn-clear" href="#s-alert" th:text="#{ride.fin.more}">いま、何をするか ↓</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 写真の出典（場面ごと） -->
+    <p class="ride-credit mono" id="rideCredit">
+      <span class="rc" data-k="0"><span th:text="#{ride.photo}">写真</span>: <a href="https://commons.wikimedia.org/wiki/File:Hanshin_Expressway_Nada_b059.jpg" target="_blank" rel="noopener">神戸市「1.17の記録」</a> CC BY 2.1 JP</span>
+      <span class="rc" data-k="1"><span th:text="#{ride.photo}">写真</span>: <a href="https://commons.wikimedia.org/wiki/File:US_Navy_110318-M-HU778-007_An_aerial_view_of_Ishinomaki,_Japan,_a_week_after_a_9.0_magnitude_earthquake_and_subsequent_tsunami_devastated_the_area.jpg" target="_blank" rel="noopener">U.S. Marine Corps</a> Public domain</span>
+      <span class="rc" data-k="2"><span th:text="#{ride.photo}">写真</span>: <a href="https://commons.wikimedia.org/wiki/File:%E4%BB%A4%E5%92%8C2%E5%B9%B4%EF%BC%882020%E5%B9%B4%EF%BC%897%E6%9C%883%E6%97%A5%E3%81%8B%E3%82%89%E3%81%AE%E5%A4%A7%E9%9B%A8%E3%83%BB%E6%96%9C%E3%82%81%E5%86%99%E7%9C%9F%E3%83%BB%E7%90%83%E7%A3%A8%E5%B7%9D%E5%9C%B0%E5%8C%BA%EF%BC%88%E7%86%8A%E6%9C%AC%E7%9C%8C%E5%85%AB%E4%BB%A3%E5%B8%82%E3%80%81%E8%8A%A6%E5%8C%97%E7%94%BA%E3%80%81%E7%90%83%E7%A3%A8%E6%9D%91%EF%BC%89124A2468.jpg" target="_blank" rel="noopener">国土地理院</a> CC BY 4.0</span>
+      <span class="rc" data-k="3"><span th:text="#{ride.photo}">写真</span>: <a href="https://commons.wikimedia.org/wiki/File:Hagibis_2019-10-09_0415Z.jpg" target="_blank" rel="noopener">NASA MODIS</a> Public domain</span>
+      <span class="rc" data-k="4"><span th:text="#{ride.photo}">写真</span>: <a href="https://commons.wikimedia.org/wiki/File:ISS-62_Osaka,_Japan_at_night.jpg" target="_blank" rel="noopener">NASA</a> Public domain</span>
+    </p>
+  </div>
 </section>
 
 <main>
@@ -209,6 +303,7 @@
 <footer th:replace="~{fragments/layout :: siteFooter}"></footer>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script th:src="@{/js/alert.js}"></script>
+<script th:src="@{/js/ride.js}"></script>
 <script th:src="@{/js/story-video.js}"></script>
 </body>
 </html>

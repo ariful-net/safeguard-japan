@@ -14,7 +14,7 @@
 .hero-bg { position: absolute; inset: 0; z-index: -1; }
 .hero-photo {
   position: absolute; inset: 0 0 0 34%;
-  background: url("../img/hero-hanshin.jpg") 50% 38% / cover no-repeat;
+  background: url("../img/scenes/earthquake.jpg") 50% 38% / cover no-repeat;
   filter: grayscale(.45) contrast(1.12) brightness(.62);
   transform: scale(1.06);
   animation: hero-drift 28s ease-in-out infinite alternate;

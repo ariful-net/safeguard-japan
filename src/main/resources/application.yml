@@ -56,7 +56,7 @@ mybatis:
 
 app:
   http:
-    timeout-ms: 3000
+    timeout-ms: 10000   # Open-Meteo が混雑時に6秒前後かかるため（以前は3000）
   jma:
     quake-list-url: https://www.jma.go.jp/bosai/quake/data/list.json
   weather:
