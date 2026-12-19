@@ -40,7 +40,7 @@ public class ShelterService {
 
     /** 徒歩速度 分速80m（不動産公正競争規約と同じ基準） */
     public static final double WALK_METERS_PER_MINUTE = 80.0;
-    public static final int MAX_RESULTS = 10;
+    public static final int MAX_RESULTS = 100; // その地域の避難所をまとめて表示（近い順）
 
     /** 国土地理院タイルのズーム。1枚が約30km四方で、半径20kmでも最大3×3枚。 */
     static final int TILE_ZOOM = 10;

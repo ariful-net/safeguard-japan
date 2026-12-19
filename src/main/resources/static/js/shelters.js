@@ -41,6 +41,79 @@
       state.pos = { lat: e.latlng.lat, lon: e.latlng.lng, isDefault: true, isPicked: true };
       search({ refreshPosition: false });
     });
+    // 地図を手で動かしたら「この地域で探す」を出す
+    state.map.on('dragend', () => { if (!state.nav) $('shHere').hidden = false; });
+  }
+
+  /* ================= 場所で探す（日本全国） =================
+     日本語の地名・駅名・住所 → 国土地理院 住所検索 API（キー不要）
+     英語・ローマ字 → OpenStreetMap Nominatim（日本国内に限定）
+     どちらも見つからなければ、もう一方でも試す */
+  const GSI_SEARCH = 'https://msearch.gsi.go.jp/address-search/AddressSearch?q=';
+  const NOMINATIM = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=jp&limit=6&q=';
+  const hasJapanese = (q) => /[\u3040-\u30ff\u3400-\u9fff]/.test(q);
+
+  async function fetchWithTimeout(url, ms = 9000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('geocode ' + res.status);
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+  async function geocodeGsi(q) {
+    const json = await fetchWithTimeout(GSI_SEARCH + encodeURIComponent(q));
+    return (json || []).slice(0, 6).map((r) => ({ name: r.properties.title, lat: r.geometry.coordinates[1], lon: r.geometry.coordinates[0] }));
+  }
+  async function geocodeOsm(q) {
+    const json = await fetchWithTimeout(NOMINATIM + encodeURIComponent(q) + '&accept-language=' + encodeURIComponent(SG.lang || 'ja'));
+    return (json || []).map((r) => ({ name: r.display_name.split(',').slice(0, 3).join(','), lat: parseFloat(r.lat), lon: parseFloat(r.lon) }));
+  }
+  async function geocode(q) {
+    const order = hasJapanese(q) ? [geocodeGsi, geocodeOsm] : [geocodeOsm, geocodeGsi];
+    let lastErr = null;
+    for (const fn of order) {
+      try { const r = await fn(q); if (r.length) return r; } catch (e) { lastErr = e; }
+    }
+    if (lastErr) throw lastErr;
+    return [];
+  }
+
+  function goToPlace(place) {
+    $('shPlaceList').hidden = true;
+    $('shHere').hidden = true;
+    state.pos = { lat: place.lat, lon: place.lon, isDefault: true, isPicked: true, placeName: place.name };
+    if (state.map) state.map.setView([place.lat, place.lon], 14);
+    search({ refreshPosition: false });
+  }
+
+  async function placeSearch() {
+    const input = $('shPlace');
+    const q = input.value.trim();
+    const list = $('shPlaceList');
+    if (!q) { input.focus(); return; }
+    if (state.nav) stopNav(false);
+    setStatus(t('sh.placeSearching'));
+    $('shPlaceBtn').disabled = true;
+    try {
+      const found = await geocode(q);
+      if (!found.length) { list.hidden = true; setStatus(t('sh.placeNone'), 'warn'); return; }
+      if (found.length === 1) { goToPlace(found[0]); return; }
+      // 候補が複数: 一番上の候補ですぐ探し、ほかの候補も選べるようにする
+      list.replaceChildren(...found.map((p, i) => SG.el('li', {},
+        SG.el('button', { type: 'button', class: 'sh-place-opt' + (i === 0 ? ' is-active' : ''), onclick: () => {
+          list.querySelectorAll('.sh-place-opt').forEach((b) => b.classList.remove('is-active'));
+          list.children[i].firstChild.classList.add('is-active');
+          goToPlace(p); list.hidden = false;
+        }, text: p.name }))));
+      goToPlace(found[0]);
+      list.hidden = false;
+    } catch (e) {
+      setStatus(t('sh.placeError'), 'error');
+    } finally {
+      $('shPlaceBtn').disabled = false;
+    }
   }
 
   function setYou(pos) {
@@ -172,7 +245,9 @@
       }
       setYou(state.pos);
       const p = formParams();
-      if (state.pos.isPicked) setStatus(t('sh.picked'));
+      if (state.pos.placeName) setStatus(t('sh.placeFound', state.pos.placeName));
+      else if (state.pos.isArea) setStatus(t('sh.area'));
+      else if (state.pos.isPicked) setStatus(t('sh.picked'));
       else if (state.pos.isDefault) setStatus(t('sh.gpsDenied'), 'warn');
       else setStatus('');
 
@@ -185,6 +260,7 @@
       drawMarkers();
       if (data.source === 'sample') setStatus(t('sh.fallbackSample'), 'warn');
       else if (state.results.length && !state.pos.isDefault) setStatus('');
+      else if (!state.results.length) setStatus(t('sh.none'), 'warn');
     } catch (e) {
       if (e.status === 400 && e.body && e.body.errors) {
         setStatus(e.body.errors.join(' '), 'error');
@@ -388,6 +464,17 @@
     form.radius.addEventListener('change', () => search({ refreshPosition: false }));
     form.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener('change', () => search({ refreshPosition: false })));
     form.addEventListener('submit', (e) => { e.preventDefault(); search({ refreshPosition: true }); });
+    // 場所で探す: Enter でも検索（フォーム送信＝現在地検索にはしない）
+    $('shPlace').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); placeSearch(); } });
+    $('shPlaceBtn').addEventListener('click', placeSearch);
+    // 地図の中心の周辺を探す
+    $('shHere').addEventListener('click', () => {
+      if (!state.map) return;
+      const c = state.map.getCenter();
+      $('shHere').hidden = true;
+      state.pos = { lat: c.lat, lon: c.lng, isDefault: true, isPicked: true, isArea: true };
+      search({ refreshPosition: false });
+    });
     $('navStop').addEventListener('click', () => stopNav(true));
 
     // 警報詳細から来たときは災害種別を引き継ぐ（/shelters?type=tsunami）

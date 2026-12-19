@@ -107,3 +107,33 @@ body.is-offline .sh-map-offline { display: block; }
   .sh-panel { grid-row: 2; border-right: 0; overflow: visible; position: relative; z-index: 2; background: var(--ink); border-top: 1px solid var(--line); }
   .sh-heading { font-size: 22px; }
 }
+
+/* ---------- 場所で探す（日本全国） ---------- */
+.sh-place-row { display: flex; gap: 8px; }
+.sh-place-input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid var(--line-strong);
+  background: rgba(255,255,255,.06); color: var(--paper);
+  font: inherit; font-size: 14px;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.sh-place-input::placeholder { color: var(--muted); }
+.sh-place-input:focus { outline: 2px solid var(--crimson-hi); outline-offset: 2px; }
+.sh-place-row .btn { height: 42px; flex: none; }
+.sh-place-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; max-height: 190px; overflow-y: auto; }
+.sh-place-opt {
+  width: 100%; text-align: left; padding: 8px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--paper-dim);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.sh-place-opt:hover { background: rgba(255,255,255,.08); color: var(--paper); }
+.sh-place-opt.is-active { border-color: rgba(232,51,74,.6); color: var(--paper); background: rgba(200,16,46,.14); }
+
+/* 地図を動かしたときの「この地域で探す」 */
+.sh-here {
+  position: absolute; z-index: 600; left: 50%; top: 16px; transform: translateX(-50%);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  background: rgba(16,18,26,.85);
+}
+.sh-here[hidden] { display: none; }
+.sh-here:hover, .sh-here:active, .sh-here:focus-visible { transform: translateX(-50%); }

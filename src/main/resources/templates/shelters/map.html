@@ -22,6 +22,17 @@
 
     <!-- 検索条件（ShelterSearchForm） -->
     <form class="sh-form" id="shForm" novalidate>
+      <!-- 場所で探す: 地名・駅名・住所（日本全国） -->
+      <div class="sh-place">
+        <label class="sh-label" for="shPlace" th:text="#{sh.place}">場所で探す（日本全国）</label>
+        <div class="sh-place-row">
+          <input id="shPlace" class="sh-place-input" type="search" autocomplete="off" enterkeyhint="search"
+                 th:placeholder="#{sh.placeHint}" placeholder="地名・駅名・住所（例: 札幌駅）">
+          <button type="button" class="btn btn-clear btn-sm" id="shPlaceBtn" th:text="#{sh.placeGo}">探す</button>
+        </div>
+        <ul class="sh-place-list" id="shPlaceList" hidden></ul>
+      </div>
+
       <fieldset class="sh-types">
         <legend class="sh-label" th:text="#{sh.type}">災害の種類</legend>
         <label class="seg"><input type="radio" name="type" value="" checked><span th:text="#{type.all}">すべて</span></label>
@@ -79,6 +90,7 @@
   <!-- ========== 地図 ========== -->
   <section class="sh-map-wrap" aria-label="Map">
     <div id="map" class="sh-map"></div>
+    <button type="button" class="btn btn-clear btn-sm sh-here" id="shHere" hidden th:text="#{sh.searchHere}">この地域で探す</button>
     <p class="sh-map-offline" th:text="#{sh.mapOffline}">地図はオンライン時のみ表示されます。</p>
   </section>
 </main>

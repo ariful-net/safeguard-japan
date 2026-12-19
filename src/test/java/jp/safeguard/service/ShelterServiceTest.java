@@ -80,14 +80,14 @@ class ShelterServiceTest {
     }
 
     @Test
-    void 最大10件に絞る() {
+    void 最大件数に絞る() {
         List<Shelter> many = new ArrayList<>();
-        for (int i = 1; i <= 15; i++) {
-            many.add(shelter(i, "S" + i, LAT + i * 0.001, LON));
+        for (int i = 1; i <= ShelterService.MAX_RESULTS + 5; i++) {
+            many.add(shelter(i, "S" + i, LAT + i * 0.0001, LON));
         }
         gsiReturns(many);
 
-        assertThat(nearby(20, null, "ja")).hasSize(10);
+        assertThat(nearby(20, null, "ja")).hasSize(ShelterService.MAX_RESULTS);
     }
 
     @Test
