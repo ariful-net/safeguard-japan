@@ -126,11 +126,52 @@
     if (!state.map) return;
     const icon = L.divIcon({ className: '', html: '<div class="you-dot' + (pos.isDefault ? ' is-default' : '') + '"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
     if (!state.youMarker) {
-      state.youMarker = L.marker([pos.lat, pos.lon], { icon, zIndexOffset: 1000, keyboard: false }).addTo(state.map);
-      state.youMarker.bindTooltip(t('sh.you'));
+      // 青い点はドラッグできる: 位置がずれていたら、正しい場所まで動かして探し直せる
+      state.youMarker = L.marker([pos.lat, pos.lon], { icon, zIndexOffset: 1000, keyboard: false, draggable: true }).addTo(state.map);
+      state.youMarker.bindTooltip(t('sh.dragHint'));
+      state.youMarker.on('dragend', () => {
+        if (state.nav) return;
+        const ll = state.youMarker.getLatLng();
+        state.pos = { lat: ll.lat, lon: ll.lng, isDefault: false, isManual: true };
+        search({ refreshPosition: false });
+      });
     } else {
       state.youMarker.setLatLng([pos.lat, pos.lon]).setIcon(icon);
     }
+    // 位置の精度（スマホの GPS は数 m、パソコンの Wi-Fi 推定は数百 m〜数 km ずれることがある）
+    if (state.accCircle) { state.accCircle.remove(); state.accCircle = null; }
+    if (pos.accuracy && !pos.isDefault && !pos.isManual) {
+      state.accCircle = L.circle([pos.lat, pos.lon], { radius: pos.accuracy, color: '#4aa3ff', weight: 1, opacity: .6, fillOpacity: .08, interactive: false }).addTo(state.map);
+    }
+  }
+
+  function gpsStatus() {
+    const p = state.pos;
+    if (!p || p.isDefault) return;
+    if (p.isManual) return setStatus(t('sh.moved'));
+    const acc = Math.round(p.accuracy || 0);
+    if (acc > 300) setStatus(t('sh.accuracyLow', acc.toLocaleString()), 'warn');
+    else if (acc) setStatus(t('sh.accuracy', acc.toLocaleString()));
+    else setStatus('');
+  }
+
+  /* 現在地を追い続ける: 画面を開いたまま移動したら、青い点を動かして探し直す
+     （地図をタップした・場所の名前で探した・青い点を動かしたときは追わない） */
+  function startTracking() {
+    if (state.trackId != null || !('geolocation' in navigator)) return;
+    state.trackId = navigator.geolocation.watchPosition((g) => {
+      if (state.nav) return;                                   // 案内中は案内側で追跡する
+      const p = state.pos;
+      if (!p || p.isPicked || p.isManual) return;
+      const next = { lat: g.coords.latitude, lon: g.coords.longitude, accuracy: g.coords.accuracy, isDefault: false };
+      const moved = p.isDefault ? Infinity : SG.distance(p, next);
+      const better = !p.accuracy || next.accuracy < p.accuracy * .6;
+      if (moved > Math.max(80, (next.accuracy || 0) * .5) || (better && moved > 30) || p.isDefault) {
+        state.pos = next;
+        clearTimeout(state.trackTimer);
+        state.trackTimer = setTimeout(() => search({ refreshPosition: false }), 600);
+      }
+    }, () => { /* 取れないときは今の位置のまま */ }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
   }
 
   function pinIcon(n, active) {
@@ -262,7 +303,7 @@
       else if (state.pos.isArea) setStatus(t('sh.area'));
       else if (state.pos.isPicked) setStatus(t('sh.picked'));
       else if (state.pos.isDefault) setStatus(t('sh.gpsDenied'), 'warn');
-      else setStatus('');
+      else gpsStatus();
 
       const url = SG.withLang('/api/shelters', { lat: state.pos.lat.toFixed(6), lon: state.pos.lon.toFixed(6), radius: p.radius, type: p.type });
       // 初めての地域は国土地理院からの取得に数秒かかることがある
@@ -276,7 +317,7 @@
       renderList(false);
       drawMarkers();
       if (data.source === 'sample') setStatus(t('sh.fallbackSample'), 'warn');
-      else if (state.results.length && !state.pos.isDefault) setStatus('');
+      else if (state.results.length && !state.pos.isDefault && !state.pos.isPicked) gpsStatus();
       else if (!state.results.length) setStatus(t('sh.none'), 'warn');
     } catch (e) {
       if (e.status === 400 && e.body && e.body.errors) {
@@ -500,7 +541,7 @@
     const preset = qType && form.querySelector('input[name="type"][value="' + CSS.escape(qType) + '"]');
     if (preset) preset.checked = true;
 
-    // 画面を開いたらすぐ検索（災害時は操作を1つでも減らす）
-    search({ refreshPosition: true });
+    // 画面を開いたらすぐ検索（災害時は操作を1つでも減らす）し、その後も現在地を追う
+    search({ refreshPosition: true }).then(startTracking);
   });
 })();

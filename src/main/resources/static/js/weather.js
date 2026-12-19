@@ -93,12 +93,12 @@
   /* ページを開いただけで位置情報の許可ダイアログを出さない。
      すでに許可済みのときだけ GPS を使い、それ以外はデフォルト位置で表示する。 */
   async function resolvePosition() {
-    const last = SG.lastPosition();
+    const last = SG.lastPosition(2 * 60 * 1000);
     if (last) return last;
     try {
       if (navigator.permissions) {
         const st = await navigator.permissions.query({ name: 'geolocation' });
-        if (st.state === 'granted') return SG.getPosition({ timeout: 6000, maxAge: 10 * 60 * 1000 });
+        if (st.state === 'granted') return SG.getPosition({ timeout: 8000, maxAge: 2 * 60 * 1000 });
       }
     } catch (e) { /* Safari の一部は未対応 */ }
     return { ...SG.defaultLocation, isDefault: true };

@@ -148,7 +148,7 @@
 
   /* ---------- 位置情報 ---------- */
   // 位置はメモリと sessionStorage（タブを閉じると消える）にだけ置く。サーバーには保存しない。
-  SG.getPosition = function ({ timeout = 10000, maxAge = 60000 } = {}) {
+  SG.getPosition = function ({ timeout = 12000, maxAge = 0 } = {}) { // maxAge 0 = 古い位置を使わず、毎回いまの位置を取る
     return new Promise((resolve) => {
       const fallback = (reason) => resolve({ ...SG.defaultLocation, isDefault: true, reason });
       if (!('geolocation' in navigator)) return fallback('unsupported');
