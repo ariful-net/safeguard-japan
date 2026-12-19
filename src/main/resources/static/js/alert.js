@@ -20,13 +20,14 @@
         SG.el('span', {}, SG.el('span', { class: 'muted', text: SG.t('alert.area') }), ' ', SG.el('b', { text: a.area || '—' })),
         a.magnitude ? SG.el('span', {}, SG.el('span', { class: 'muted', text: SG.t('alert.magnitude') }), ' ', SG.el('b', { text: a.magnitude })) : null
       );
-      body.append(
+      // append() は null を "null" という文字として表示してしまうので、空の要素は除く
+      body.append(...[
         SG.el('div', { class: 'alert-shindo', text: a.intensityText }),
         meta,
         SG.el('time', { class: 'alert-time mono', datetime: a.reportedAt, text: SG.formatTime(a.reportedAt, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }),
         SG.el('p', { class: 'alert-msg', text: SG.t('alert.level.' + a.level) }),
         a.stale ? SG.el('p', { class: 'alert-stale', text: SG.t('alert.stale') }) : null
-      );
+      ].filter(Boolean));
     } else {
       body.append(SG.el('p', { class: 'alert-msg', text: SG.t(a.status === 'NONE' ? 'alert.none' : 'alert.offline') }));
     }
