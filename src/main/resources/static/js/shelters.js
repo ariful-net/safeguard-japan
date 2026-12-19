@@ -73,8 +73,14 @@
   async function geocode(q) {
     const order = hasJapanese(q) ? [geocodeGsi, geocodeOsm] : [geocodeOsm, geocodeGsi];
     let lastErr = null;
+    const norm = (x) => String(x || '').replace(/\s+/g, '').toLowerCase();
+    const nq = norm(q);
+    const score = (p) => { const n = norm(p.name); return n === nq ? 0 : n.startsWith(nq) ? 1 : n.includes(nq) ? 2 : 3; };
     for (const fn of order) {
-      try { const r = await fn(q); if (r.length) return r; } catch (e) { lastErr = e; }
+      try {
+        const r = await fn(q);
+        if (r.length) return r.map((p, i) => ({ p, i })).sort((a, b) => score(a.p) - score(b.p) || a.i - b.i).map((x) => x.p);
+      } catch (e) { lastErr = e; }
     }
     if (lastErr) throw lastErr;
     return [];
@@ -237,7 +243,9 @@
 
   async function search({ refreshPosition = true } = {}) {
     const btn = $('shGps');
+    const my = (state.seq = (state.seq || 0) + 1); // 後から始めた検索だけを表示する
     btn.disabled = true;
+    $('shResults').classList.add('is-loading');
     try {
       if (refreshPosition || !state.pos) {
         setStatus(t('sh.gpsLocating'));
@@ -253,7 +261,11 @@
 
       const url = SG.withLang('/api/shelters', { lat: state.pos.lat.toFixed(6), lon: state.pos.lon.toFixed(6), radius: p.radius, type: p.type });
       // 初めての地域は国土地理院からの取得に数秒かかることがある
+      const label = $('shStatus').textContent;
+      setStatus((label ? label + ' ' : '') + t('sh.loading'));
       const data = await SG.fetchJSON(url, { timeout: 20000 });
+      if (my !== state.seq) return; // 途中で別の場所が選ばれた
+      setStatus(label);
       state.results = data.shelters || [];
       SG.store.set(CACHE_KEY, { at: Date.now(), params: p, shelters: state.results });
       renderList(false);
@@ -268,7 +280,7 @@
         loadCached() || setStatus(t('sh.error'), 'error');
       }
     } finally {
-      btn.disabled = false;
+      if (my === state.seq) { btn.disabled = false; $('shResults').classList.remove('is-loading'); }
     }
   }
 

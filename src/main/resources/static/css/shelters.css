@@ -137,3 +137,5 @@ body.is-offline .sh-map-offline { display: block; }
 }
 .sh-here[hidden] { display: none; }
 .sh-here:hover, .sh-here:active, .sh-here:focus-visible { transform: translateX(-50%); }
+
+.sh-results.is-loading { opacity: .35; pointer-events: none; transition: opacity .2s; }
