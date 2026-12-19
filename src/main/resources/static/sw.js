@@ -7,7 +7,7 @@
    - 地図タイル・動画: キャッシュしない（タイルはオンライン時のみ / 動画は容量が大きい）
    更新時は VERSION を上げること。
    ========================================================= */
-const VERSION = 'sg-v1.3.2';
+const VERSION = 'sg-v1.3.3';
 const PAGE_CACHE = VERSION + '-pages';
 const ASSET_CACHE = VERSION + '-assets';
 const FONT_CACHE = 'sg-fonts';

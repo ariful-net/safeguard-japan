@@ -175,8 +175,13 @@
     return chips;
   }
 
+  // Google マップにも「このアプリが使っている出発地点」を渡す。
+  // 渡さないと Google は自分で推定した現在地から計算するため、距離や時間がアプリと食い違う。
   function gmapsUrl(s) {
-    return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + s.lat + ',' + s.lon;
+    let u = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + s.lat + ',' + s.lon;
+    const p = state.pos;
+    if (p && (!p.isDefault || p.isPicked)) u += '&origin=' + p.lat.toFixed(6) + ',' + p.lon.toFixed(6);
+    return u;
   }
 
   function renderList(fromCache) {
@@ -196,7 +201,7 @@
           SG.el('div', { class: 'sh-name' }, s.name, s.nameJa && s.nameJa !== s.name ? SG.el('span', { class: 'sh-name-ja', text: s.nameJa }) : null),
           SG.el('div', { class: 'sh-addr', text: s.address }),
           SG.el('div', { class: 'sh-meta' },
-            SG.el('span', { class: 'sh-dist', text: SG.formatDistance(s.distanceM) }),
+            SG.el('span', { class: 'sh-dist' }, SG.el('small', { class: 'sh-dist-k', text: t('sh.straight') }), SG.formatDistance(s.distanceM)),
             SG.el('span', { class: 'sh-walk', text: t('sh.walk', s.walkMinutes) }),
             SG.el('span', { class: 'muted', text: s.capacity ? t('sh.capacity', s.capacity.toLocaleString()) : t('sh.capacityUnknown') })
           ),
@@ -434,6 +439,7 @@
           state.pos = { lat: p.coords.latitude, lon: p.coords.longitude, isDefault: false };
           setYou(state.pos);
           updateNavUI(state.pos);
+          if (state.nav && state.nav.dest) $('navGmaps').href = gmapsUrl(state.nav.dest);
         },
         () => { /* 追跡失敗時は最後の位置のまま */ },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }

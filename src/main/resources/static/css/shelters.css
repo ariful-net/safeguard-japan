@@ -139,3 +139,4 @@ body.is-offline .sh-map-offline { display: block; }
 .sh-here:hover, .sh-here:active, .sh-here:focus-visible { transform: translateX(-50%); }
 
 .sh-results.is-loading { opacity: .35; pointer-events: none; transition: opacity .2s; }
+.sh-dist-k { font-family: var(--font-body); font-size: 11px; color: var(--muted); margin-right: 5px; letter-spacing: .04em; vertical-align: 2px; }
