@@ -33,6 +33,13 @@ spring:
   thymeleaf:
     cache: true
 
+  # CSS・JS・画像・動画の URL に内容のハッシュを付ける（@{/js/app.js} → /js/app-<hash>.js）。
+  # 更新すると URL が変わるので、ブラウザに古いファイルが残っていても新しい方が読まれる。
+  web:
+    resources:
+      chain:
+        enabled: true
+
   mvc:
     format:
       date-time: iso
